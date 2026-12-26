@@ -102,8 +102,6 @@ export default function Home() {
       {/* Background ambient lighting */}
       <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-accent/5 rounded-full blur-[140px] -z-10" />
 
-      <Centrepiece />
-
       {/* --- SECTION 1: HERO / INTRO CONTENT --- */}
       <section
         ref={heroRef}
@@ -215,8 +213,13 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right column stays empty: the 3D centrepiece sits here */}
-          <div aria-hidden className="hidden lg:block lg:col-span-5 h-[520px]" />
+          {/* Right column: Particle Agent centrepiece (subtle background on mobile) */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 opacity-25 lg:pointer-events-auto lg:static lg:inset-auto lg:z-auto lg:col-span-5 lg:h-[520px] xl:h-[600px] lg:w-[110%] lg:-ml-[5%] lg:opacity-100"
+          >
+            <Centrepiece />
+          </div>
         </div>
 
         {/* Scroll cue indicator */}
