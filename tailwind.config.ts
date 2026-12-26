@@ -9,15 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", "sans-serif"],
-        display: ["var(--font-syne)", "sans-serif"],
+        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        display: ["var(--font-newsreader)", "Newsreader", "Georgia", "serif"],
       },
       colors: {
-        background: "#0b0b0c",
-        foreground: "#f5f5f7",
-        accent: "#00e5ff", // Electric Neon Cyan
-        cardBg: "#121214",
-        borderDark: "#222226",
+        background: "#fbfaf7",
+        foreground: "#121212",
+        muted: "#787773",
+        accent: "#141414",
+        cardBg: "#fdfdfc",
+        surfaceMuted: "#f3f1ec",
+        borderDark: "#e6e4de",
+        borderLight: "#ebe9e4",
       },
     },
   },

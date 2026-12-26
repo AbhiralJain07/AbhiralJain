@@ -26,36 +26,34 @@ export default function PortalCard({
     <Link
       href={href}
       className={cn(
-        "portal-card group p-8 rounded-2xl border border-borderDark bg-[#121214]/80 hover:bg-[#151518] hover:border-accent transition-all duration-500 relative overflow-hidden flex flex-col justify-between min-h-[320px] shadow-xl",
+        "portal-card group editorial-card p-8 rounded-[24px] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between min-h-[300px]",
         className
       )}
     >
-      <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-bl-full pointer-events-none group-hover:bg-accent/10 transition-colors" />
-
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div className="flex items-center justify-between">
-          <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent group-hover:scale-110 transition-transform duration-300">
-            <Icon size={22} />
+          <div className="w-11 h-11 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] flex items-center justify-center text-[#141414] group-hover:bg-[#141414] group-hover:text-[#fbfaf7] transition-colors duration-300">
+            <Icon size={20} />
           </div>
-          <span className="font-mono text-xs text-zinc-500 group-hover:text-accent transition-colors">
-            {pageNumber} / PAGE
+          <span className="text-[11px] font-medium text-[#8b8a87] tracking-wider">
+            {pageNumber}
           </span>
         </div>
 
-        <h3 className="text-2xl font-display font-bold text-[#f5f5f7] group-hover:text-accent transition-colors">
+        <h3 className="text-3xl font-display font-medium tracking-[-0.03em] text-[#121212]">
           {title}
         </h3>
 
-        <p className="text-sm text-zinc-400 font-light leading-relaxed">
+        <p className="text-[14.5px] text-[#787773] leading-relaxed">
           {description}
         </p>
       </div>
 
-      <div className="pt-6 border-t border-borderDark/60 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-accent font-semibold">
+      <div className="pt-6 mt-6 border-t border-[#ebe9e4] flex items-center justify-between text-[13px] font-medium text-[#141414]">
         <span>{actionText}</span>
         <ArrowUpRight
           size={16}
-          className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
+          className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         />
       </div>
     </Link>

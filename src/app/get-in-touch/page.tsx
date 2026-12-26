@@ -15,67 +15,52 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Github, Linkedin } from "@/components/Icons";
-import Magnetic from "@/components/Magnetic";
 import SectionHeader from "@/components/SectionHeader";
 import gsap from "gsap";
 
 export default function GetInTouchPage() {
   const [copied, setCopied] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
-
-  // Form states
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-
-  // Submission status states
   const [status, setStatus] = useState<"idle" | "success">("idle");
 
   const headerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
 
-  // Live IST Clock
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      const options: Intl.DateTimeFormatOptions = {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true,
-      };
-      setCurrentTime(new Intl.DateTimeFormat("en-US", options).format(now));
+      setCurrentTime(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        }).format(now)
+      );
     };
     updateTime();
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
   }, []);
 
-  // Entrance animations
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".contact-anim",
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.1 }
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 }
       );
-
       gsap.fromTo(
         ".contact-card",
-        { opacity: 0, y: 35 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          stagger: 0.12,
-          delay: 0.2,
-        }
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.65, ease: "power3.out", stagger: 0.1, delay: 0.15 }
       );
     });
-
     return () => ctx.revert();
   }, []);
 
@@ -87,133 +72,100 @@ export default function GetInTouchPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
     const recipient = "jainabhiral7@gmail.com";
     const sub = subject.trim() || `Inquiry from ${senderName || "Portfolio"}`;
     const bodyContent = `${message.trim()}\n\n—\nFrom: ${senderName.trim()}\nEmail: ${senderEmail.trim()}\nSent via Portfolio Contact Form`;
-
-    // Copy formatted message to clipboard
     navigator.clipboard.writeText(bodyContent);
-
-    // Open native email composer
-    const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(
-      sub
-    )}&body=${encodeURIComponent(bodyContent)}`;
-    window.location.href = mailtoUrl;
-
+    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(bodyContent)}`;
     setStatus("success");
   };
 
   return (
-    <main className="min-h-screen bg-[#0b0b0c] text-[#f5f5f7] pt-28 md:pt-36 pb-24 selection:bg-accent selection:text-black">
-      {/* Ambient background lighting */}
-      <div className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-accent/5 rounded-full blur-[160px] -z-10" />
-
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {/* --- PAGE HEADER --- */}
+    <main className="min-h-screen bg-[#fbfaf7] text-[#121212] pt-32 md:pt-40 pb-24">
+      <div className="max-w-[1272px] mx-auto px-6 md:px-14">
         <div ref={headerRef} className="max-w-3xl mb-16">
           <SectionHeader
             className="contact-anim"
             badge="03 / Communications"
             title={
-              <h1 className="text-4xl sm:text-6xl md:text-7xl font-display font-extrabold uppercase leading-[1.05] tracking-tight">
-                Get in <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-cyan-200 to-white">
-                  Touch.
-                </span>
+              <h1 className="text-5xl sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
+                Get in <span className="italic font-normal">touch.</span>
               </h1>
             }
-            subtitle="Have a project inquiry, software engineering role, or technical collaboration? Send a direct dispatch below or copy my coordinates."
+            subtitle="Have a project inquiry, software engineering role, or research collaboration? Send a message below or reach out directly."
           />
         </div>
 
-        {/* --- MAIN CONTACT GRID --- */}
-        <div
-          ref={cardsRef}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-20"
-        >
-          {/* Left Column (5 Cols): Direct Verified Channels & Meta */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Primary Email Card */}
-            <div className="contact-card p-8 rounded-2xl border border-borderDark bg-[#121214]/80 backdrop-blur-sm hover:border-accent transition-all duration-500 relative overflow-hidden group shadow-2xl">
-              <div className="absolute top-0 right-0 w-28 h-28 bg-accent/5 rounded-bl-full pointer-events-none group-hover:bg-accent/10 transition-colors" />
-
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-                  <Mail size={22} />
+        <div ref={cardsRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-20">
+          <div className="lg:col-span-5 space-y-5">
+            <div className="contact-card editorial-card p-8 rounded-[26px]">
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-11 h-11 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] flex items-center justify-center text-[#141414]">
+                  <Mail size={20} />
                 </div>
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+                <span className="text-[11px] font-medium text-[#8b8a87] uppercase tracking-wider">
                   Primary Contact
                 </span>
               </div>
 
               <div className="space-y-1 mb-6">
-                <div className="text-xs font-mono text-zinc-400 uppercase tracking-wider">
-                  Direct Email Address
-                </div>
+                <div className="text-xs text-[#787773]">Direct email address</div>
                 <a
                   href="mailto:jainabhiral7@gmail.com"
-                  className="text-lg sm:text-xl font-display font-bold text-white hover:text-accent transition-colors block break-all"
+                  className="text-2xl font-display font-medium text-[#121212] hover:opacity-70 transition-opacity block break-all"
                 >
                   jainabhiral7@gmail.com
                 </a>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Magnetic strength={0.2} range={50}>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="flex-1 py-3 px-4 rounded-xl border border-borderDark hover:border-accent bg-[#0c0c0e] text-xs font-mono font-medium text-zinc-300 hover:text-white flex items-center justify-center space-x-2 transition-all duration-300"
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={14} className="text-emerald-400" />
-                        <span className="text-emerald-400 font-semibold">
-                          Copied to Clipboard!
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={14} />
-                        <span>Copy Email</span>
-                      </>
-                    )}
-                  </button>
-                </Magnetic>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="flex-1 py-2.5 px-4 rounded-full border border-[#e4e2dc] hover:bg-[#f3f1ec] bg-white text-xs font-medium text-[#141414] flex items-center justify-center gap-2 transition-colors"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={14} className="text-emerald-600" />
+                      <span className="text-emerald-700">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} />
+                      <span>Copy email</span>
+                    </>
+                  )}
+                </button>
 
-                <Magnetic strength={0.2} range={50}>
-                  <a
-                    href="mailto:jainabhiral7@gmail.com"
-                    className="py-3 px-4 rounded-xl bg-accent text-black font-bold text-xs uppercase tracking-wider hover:bg-[#00c5dd] transition-all duration-300 flex items-center gap-1.5"
-                  >
-                    <span>Open Mail</span>
-                    <ArrowUpRight size={14} />
-                  </a>
-                </Magnetic>
+                <a
+                  href="mailto:jainabhiral7@gmail.com"
+                  className="py-2.5 px-5 rounded-full bg-[#141414] hover:bg-[#262626] text-white font-medium text-xs transition-colors inline-flex items-center gap-1.5"
+                >
+                  <span>Open mail</span>
+                  <ArrowUpRight size={13} />
+                </a>
               </div>
             </div>
 
-            {/* Social Channels Card */}
-            <div className="contact-card p-8 rounded-2xl border border-borderDark bg-[#121214]/80 backdrop-blur-sm space-y-4 shadow-xl">
-              <div className="text-xs font-mono text-zinc-400 uppercase tracking-wider">
-                Engineering & Professional Profiles
+            <div className="contact-card editorial-card p-8 rounded-[26px] space-y-4">
+              <div className="text-xs font-medium text-[#787773] uppercase tracking-wider">
+                Profiles
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-2 gap-3">
                 <a
                   href="https://github.com/AbhiralJain07"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-4 rounded-xl border border-borderDark bg-[#0c0c0e] hover:border-accent hover:bg-[#141418] transition-all duration-300 group flex flex-col justify-between"
+                  className="p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <Github size={20} className="text-white group-hover:text-accent transition-colors" />
-                    <ArrowUpRight size={14} className="text-zinc-500 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <Github size={19} className="text-[#141414]" />
+                    <ArrowUpRight size={14} className="text-[#8b8a87] group-hover:text-[#141414] transition-colors" />
                   </div>
                   <div>
-                    <div className="text-xs font-mono text-zinc-500 uppercase">Codebase</div>
-                    <div className="font-display font-bold text-sm text-white">GitHub</div>
+                    <div className="text-[11px] text-[#8b8a87]">Codebase</div>
+                    <div className="font-display font-medium text-lg text-[#121212]">GitHub</div>
                   </div>
                 </a>
 
@@ -221,179 +173,154 @@ export default function GetInTouchPage() {
                   href="https://linkedin.com/in/jainabhiral"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-4 rounded-xl border border-borderDark bg-[#0c0c0e] hover:border-accent hover:bg-[#141418] transition-all duration-300 group flex flex-col justify-between"
+                  className="p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <Linkedin size={20} className="text-white group-hover:text-accent transition-colors" />
-                    <ArrowUpRight size={14} className="text-zinc-500 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <Linkedin size={19} className="text-[#141414]" />
+                    <ArrowUpRight size={14} className="text-[#8b8a87] group-hover:text-[#141414] transition-colors" />
                   </div>
                   <div>
-                    <div className="text-xs font-mono text-zinc-500 uppercase">Network</div>
-                    <div className="font-display font-bold text-sm text-white">LinkedIn</div>
+                    <div className="text-[11px] text-[#8b8a87]">Network</div>
+                    <div className="font-display font-medium text-lg text-[#121212]">LinkedIn</div>
                   </div>
                 </a>
               </div>
             </div>
 
-            {/* Location & Timezone Live Status */}
-            <div className="contact-card p-6 rounded-2xl border border-borderDark bg-[#121214]/60 grid grid-cols-2 gap-4">
+            <div className="contact-card editorial-card p-6 rounded-[24px] grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-zinc-500 text-[11px] font-mono uppercase tracking-wider">
-                  <MapPin size={12} className="text-accent" />
+                <div className="flex items-center gap-1.5 text-[#8b8a87] text-[11px] font-medium uppercase tracking-wider">
+                  <MapPin size={12} />
                   <span>Location</span>
                 </div>
-                <div className="text-sm font-semibold text-white">
-                  Bhopal, MP, India
-                </div>
+                <div className="text-sm font-medium text-[#121212]">Bhopal, MP, India</div>
               </div>
 
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-zinc-500 text-[11px] font-mono uppercase tracking-wider">
-                  <Clock size={12} className="text-accent" />
-                  <span>Local Time (IST)</span>
+                <div className="flex items-center gap-1.5 text-[#8b8a87] text-[11px] font-medium uppercase tracking-wider">
+                  <Clock size={12} />
+                  <span>Local time</span>
                 </div>
-                <div className="text-sm font-mono text-accent font-semibold">
+                <div className="text-sm font-medium text-[#121212] tabular-nums">
                   {currentTime || "UTC+05:30"}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column (7 Cols): Direct Message Composer */}
           <div className="lg:col-span-7 contact-card">
-            <div className="rounded-3xl border border-borderDark bg-[#121214]/90 p-8 md:p-10 shadow-2xl space-y-6 relative overflow-hidden">
-              {/* Header */}
+            <div className="editorial-card rounded-[30px] p-8 md:p-10 space-y-6">
               <div className="space-y-2">
-                <div className="flex items-center space-x-2 text-accent text-xs font-mono uppercase tracking-wider">
+                <div className="flex items-center space-x-2 text-[#787773] text-xs font-medium uppercase tracking-wider">
                   <MessageSquare size={14} />
-                  <span>Direct Message Composer</span>
+                  <span>Direct Message</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-display font-bold text-white">
-                  Compose a Direct Inquiry.
+                <h2 className="text-3xl sm:text-4xl font-display font-medium tracking-[-0.03em] text-[#121212]">
+                  Send a <span className="italic font-normal">message.</span>
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-400 font-light leading-relaxed">
-                  Enter your message below to launch your email client with pre-filled content and copy a formatted copy to your clipboard.
+                <p className="text-sm text-[#787773] leading-relaxed">
+                  Opens your default email client with pre-filled details and copies a formatted draft to your clipboard.
                 </p>
               </div>
 
-              {/* Status Alerts */}
               {status === "success" ? (
-                <div className="p-8 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-center space-y-4 animate-fade-in">
-                  <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
-                    <Check size={28} />
+                <div className="p-8 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] text-center space-y-4">
+                  <div className="w-12 h-12 rounded-full bg-[#141414] text-white flex items-center justify-center mx-auto">
+                    <Check size={22} />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-xl font-display font-bold text-white">
-                      Email Client Opened!
+                    <h3 className="text-2xl font-display font-medium text-[#121212]">
+                      Email client opened
                     </h3>
-                    <p className="text-xs sm:text-sm text-emerald-200/80 font-mono">
-                      Your message has been copied to your clipboard and opened in your email app.
+                    <p className="text-sm text-[#787773]">
+                      A formatted copy of your message is also on your clipboard.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStatus("idle")}
-                    className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full bg-emerald-500 text-black font-semibold text-xs uppercase tracking-wider hover:bg-emerald-400 transition-colors"
+                    className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full bg-[#141414] text-white font-medium text-xs hover:bg-[#262626] transition-colors"
                   >
                     <RefreshCw size={13} />
-                    <span>Compose Another Message</span>
+                    <span>Compose another</span>
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5 pt-2">
+                <form onSubmit={handleSubmit} className="space-y-5 pt-1">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Name */}
                     <div className="space-y-1.5">
-                      <label
-                        htmlFor="name-field"
-                        className="block text-xs font-mono uppercase tracking-wider text-zinc-400"
-                      >
-                        Your Name / Organization <span className="text-accent">*</span>
+                      <label htmlFor="name-field" className="block text-xs font-medium text-[#5c5b57]">
+                        Name / Organization *
                       </label>
                       <input
                         id="name-field"
                         type="text"
                         value={senderName}
                         onChange={(e) => setSenderName(e.target.value)}
-                        placeholder="e.g. Alex Smith / Tech Corp"
+                        placeholder="Alex Smith / Studio"
                         required
-                        className="w-full px-4 py-3.5 rounded-xl bg-[#0c0c0e] border border-borderDark focus:border-accent text-white placeholder-zinc-600 text-sm font-sans outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors"
                       />
                     </div>
 
-                    {/* Email */}
                     <div className="space-y-1.5">
-                      <label
-                        htmlFor="email-field"
-                        className="block text-xs font-mono uppercase tracking-wider text-zinc-400"
-                      >
-                        Your Email Address <span className="text-accent">*</span>
+                      <label htmlFor="email-field" className="block text-xs font-medium text-[#5c5b57]">
+                        Email address *
                       </label>
                       <input
                         id="email-field"
                         type="email"
                         value={senderEmail}
                         onChange={(e) => setSenderEmail(e.target.value)}
-                        placeholder="e.g. alex@company.com"
+                        placeholder="alex@company.com"
                         required
-                        className="w-full px-4 py-3.5 rounded-xl bg-[#0c0c0e] border border-borderDark focus:border-accent text-white placeholder-zinc-600 text-sm font-sans outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors"
                       />
                     </div>
                   </div>
 
-                  {/* Subject */}
                   <div className="space-y-1.5">
-                    <label
-                      htmlFor="subject-field"
-                      className="block text-xs font-mono uppercase tracking-wider text-zinc-400"
-                    >
-                      Subject / Topic
+                    <label htmlFor="subject-field" className="block text-xs font-medium text-[#5c5b57]">
+                      Subject
                     </label>
                     <input
                       id="subject-field"
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="e.g. Full-Stack / ML Engineering Role"
-                      className="w-full px-4 py-3.5 rounded-xl bg-[#0c0c0e] border border-borderDark focus:border-accent text-white placeholder-zinc-600 text-sm font-sans outline-none transition-colors"
+                      placeholder="Full-Stack / ML Engineering Role"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors"
                     />
                   </div>
 
-                  {/* Message */}
                   <div className="space-y-1.5">
-                    <label
-                      htmlFor="message-field"
-                      className="block text-xs font-mono uppercase tracking-wider text-zinc-400"
-                    >
-                      Message Content <span className="text-accent">*</span>
+                    <label htmlFor="message-field" className="block text-xs font-medium text-[#5c5b57]">
+                      Message *
                     </label>
                     <textarea
                       id="message-field"
                       rows={5}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Describe your project, team requirements, or collaboration inquiry..."
+                      placeholder="Tell me about the role, project, or collaboration..."
                       required
-                      className="w-full px-4 py-3.5 rounded-xl bg-[#0c0c0e] border border-borderDark focus:border-accent text-white placeholder-zinc-600 text-sm font-sans outline-none transition-colors resize-none"
+                      className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors resize-none"
                     />
                   </div>
 
-                  {/* Form Footer */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-[11px] font-mono text-zinc-500 flex items-center gap-1.5">
-                      <ShieldCheck size={14} className="text-accent" />
-                      <span>Direct Inbox Link • Instant Dispatch</span>
+                    <div className="text-xs text-[#8b8a87] flex items-center gap-1.5">
+                      <ShieldCheck size={14} className="text-[#141414]" />
+                      <span>Direct inbox link • No third-party tracking</span>
                     </div>
 
-                    <Magnetic strength={0.3} range={60}>
-                      <button
-                        type="submit"
-                        className="w-full sm:w-auto inline-flex items-center justify-center space-x-2.5 px-8 py-4 rounded-full bg-accent text-black font-bold text-xs uppercase tracking-widest hover:bg-[#00c5dd] hover:shadow-[0_0_20px_rgba(0,229,255,0.4)] transition-all duration-300"
-                      >
-                        <Send size={14} />
-                        <span>Send Message</span>
-                      </button>
-                    </Magnetic>
+                    <button
+                      type="submit"
+                      className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-3.5 rounded-full bg-[#141414] hover:bg-[#262626] text-white font-medium text-sm shadow-[0_10px_24px_-12px_rgba(0,0,0,0.45)] transition-colors"
+                    >
+                      <Send size={14} />
+                      <span>Send message</span>
+                    </button>
                   </div>
                 </form>
               )}
@@ -401,29 +328,28 @@ export default function GetInTouchPage() {
           </div>
         </div>
 
-        {/* --- QUICK ACTION NAVIGATION STRIP --- */}
-        <div className="pt-12 border-t border-borderDark flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="pt-12 border-t border-[#e8e6e0] flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center sm:text-left">
-            <div className="text-sm font-display font-semibold text-[#f5f5f7]">
-              Looking to review my credentials or works first?
+            <div className="text-2xl font-display font-medium text-[#121212]">
+              Reviewing my work first?
             </div>
-            <p className="text-xs text-zinc-400 font-mono">
-              Jump back to explore experience timeline or download resume.
+            <p className="text-sm text-[#787773]">
+              Jump back to explore projects or download my resume.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/experience-projects"
-              className="px-5 py-2.5 rounded-full border border-borderDark hover:border-accent bg-[#121214]/60 text-zinc-300 hover:text-white text-xs font-mono uppercase tracking-wider transition-all"
+              className="px-5 py-2.5 rounded-full border border-[#e4e2dc] hover:bg-[#f3f1ec] bg-white text-[#141414] text-xs font-medium transition-colors"
             >
-              ← Experience & Projects
+              ← Experience &amp; Projects
             </Link>
             <Link
               href="/tech-stack-resume"
-              className="px-5 py-2.5 rounded-full bg-accent/10 border border-accent/40 text-accent hover:bg-accent hover:text-black text-xs font-mono uppercase tracking-wider font-semibold transition-all"
+              className="px-5 py-2.5 rounded-full bg-[#141414] hover:bg-[#262626] text-white text-xs font-medium transition-colors"
             >
-              Tech Stack & Resume →
+              Tech Stack &amp; Resume →
             </Link>
           </div>
         </div>

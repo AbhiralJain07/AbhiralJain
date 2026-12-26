@@ -8,6 +8,7 @@ interface ExperienceCardProps {
   index?: number;
   totalCount?: number;
   className?: string;
+  compact?: boolean;
 }
 
 export default function ExperienceCard({
@@ -15,87 +16,128 @@ export default function ExperienceCard({
   index,
   totalCount,
   className,
+  compact = false,
 }: ExperienceCardProps) {
   return (
     <div
       className={cn(
-        "p-8 md:p-10 rounded-2xl border border-borderDark bg-[#121214]/70 backdrop-blur-sm hover:border-accent transition-all duration-500 relative overflow-hidden group shadow-2xl",
+        "editorial-card rounded-[24px] hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden",
+        compact ? "p-5 min-h-[380px] flex flex-col justify-between" : "p-8 md:p-10 rounded-[26px]",
         className
       )}
     >
-      {/* Subtle top indicator bar */}
-      <div className="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-accent/0 via-accent/30 to-accent/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-      {/* Header Info: Type, Period, Location, Role, Organization */}
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-6">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[11px] text-accent uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-accent/10 border border-accent/20">
-              {experience.type}
-            </span>
-            <span className="flex items-center gap-1.5 text-xs font-mono text-zinc-400">
-              <Calendar size={13} className="text-zinc-500" />
-              {experience.period}
-            </span>
-            {experience.location && (
-              <span className="flex items-center gap-1.5 text-xs font-mono text-zinc-500">
-                <MapPin size={13} />
-                {experience.location}
+      <div className={compact ? "space-y-3" : undefined}>
+        <div
+          className={cn(
+            "flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3",
+            compact ? "mb-1" : "mb-6 gap-6"
+          )}
+        >
+          <div className={compact ? "space-y-2" : "space-y-3"}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10.5px] font-medium text-[#141414] px-2.5 py-0.5 rounded-full bg-[#f3f1ec] border border-[#e6e4de]">
+                {experience.type}
               </span>
-            )}
+              <span className="flex items-center gap-1 text-[11px] text-[#787773]">
+                <Calendar size={11} />
+                {experience.period}
+              </span>
+              {!compact && experience.location && (
+                <span className="flex items-center gap-1.5 text-xs text-[#8b8a87]">
+                  <MapPin size={12} />
+                  {experience.location}
+                </span>
+              )}
+            </div>
+
+            <h3
+              className={cn(
+                "font-display font-medium tracking-[-0.03em] text-[#121212] leading-[1.08]",
+                compact ? "text-[23px]" : "text-3xl md:text-[34px]"
+              )}
+            >
+              {experience.role}
+            </h3>
+
+            <div
+              className={cn(
+                "flex items-center gap-1.5 font-medium text-[#4a4946]",
+                compact ? "text-[12.5px]" : "text-[15px] gap-2"
+              )}
+            >
+              <Building2 size={compact ? 13 : 15} className="text-[#787773] shrink-0" />
+              <span className={compact ? "line-clamp-1" : undefined}>{experience.organization}</span>
+            </div>
           </div>
 
-          <h3 className="text-2xl md:text-3xl font-display font-bold text-[#f5f5f7] group-hover:text-accent transition-colors duration-300">
-            {experience.role}
-          </h3>
-
-          <div className="flex items-center gap-2 text-base md:text-lg font-semibold text-zinc-300">
-            <Building2 size={18} className="text-accent" />
-            <span>{experience.organization}</span>
-          </div>
+          {typeof index === "number" && totalCount && (
+            <div className="text-[11px] font-medium text-[#8b8a87] hidden lg:block tabular-nums shrink-0">
+              0{index + 1} / 0{totalCount}
+            </div>
+          )}
         </div>
 
-        {typeof index === "number" && totalCount && (
-          <div className="font-mono text-xs text-zinc-600 hidden lg:block">
-            0{index + 1} / 0{totalCount}
+        <p
+          className={cn(
+            "text-[#555450] leading-relaxed",
+            compact ? "text-[12.5px] line-clamp-3" : "text-[15px] mb-6"
+          )}
+        >
+          {experience.description}
+        </p>
+
+        {experience.highlights && experience.highlights.length > 0 && (
+          <div
+            className={cn(
+              "border-l-2 border-[#d9d7d2] pl-3.5 py-0.5",
+              compact ? "space-y-1.5" : "space-y-2.5 mb-8 pl-5 py-1"
+            )}
+          >
+            {(compact ? experience.highlights.slice(0, 2) : experience.highlights).map(
+              (highlight, hIdx) => (
+                <div
+                  key={hIdx}
+                  className={cn(
+                    "flex items-start space-x-2 text-[#5c5b57] leading-relaxed",
+                    compact ? "text-[12px]" : "text-[14px] space-x-2.5"
+                  )}
+                >
+                  <span className="text-[#141414] mt-0.5 font-semibold">•</span>
+                  <span className={compact ? "line-clamp-2" : undefined}>{highlight}</span>
+                </div>
+              )
+            )}
           </div>
         )}
       </div>
 
-      {/* Responsibilities description */}
-      <p className="text-sm md:text-base text-zinc-300 font-light leading-relaxed mb-6">
-        {experience.description}
-      </p>
-
-      {/* Highlights List */}
-      {experience.highlights && experience.highlights.length > 0 && (
-        <div className="space-y-2.5 mb-8 border-l-2 border-accent/40 pl-4 py-1 bg-accent/[0.02] rounded-r-lg">
-          {experience.highlights.map((highlight, hIdx) => (
-            <div
-              key={hIdx}
-              className="flex items-start space-x-2.5 text-xs md:text-sm text-zinc-400 leading-relaxed"
-            >
-              <span className="text-accent mt-0.5 font-bold">›</span>
-              <span>{highlight}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Tech stack badges */}
       {experience.technologies && experience.technologies.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-borderDark/60">
-          <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mr-2">
-            Skills Applied:
-          </span>
-          {experience.technologies.map((tech) => (
-            <span
-              key={tech}
-              className="px-3.5 py-1 rounded-full border border-borderDark text-[10px] tracking-wider uppercase font-mono text-zinc-300 bg-[#0c0c0e] group-hover:border-zinc-700 transition-colors"
-            >
-              {tech}
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-1.5 border-t border-[#ebe9e4]",
+            compact ? "pt-3 mt-4" : "pt-5 gap-2"
+          )}
+        >
+          {!compact && (
+            <span className="text-[11px] font-medium text-[#8b8a87] uppercase tracking-wider mr-1">
+              Skills:
             </span>
-          ))}
+          )}
+          {(compact ? experience.technologies.slice(0, 4) : experience.technologies).map(
+            (tech) => (
+              <span
+                key={tech}
+                className="px-2.5 py-0.5 rounded-full bg-[#f3f1ec] border border-[#e8e6e0] text-[10.5px] font-medium text-[#4a4946]"
+              >
+                {tech}
+              </span>
+            )
+          )}
+          {compact && experience.technologies.length > 4 && (
+            <span className="text-[10.5px] text-[#8b8a87] px-1">
+              +{experience.technologies.length - 4}
+            </span>
+          )}
         </div>
       )}
     </div>

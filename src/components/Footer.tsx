@@ -2,112 +2,110 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { Github, Linkedin } from "@/components/Icons";
-import Magnetic from "@/components/Magnetic";
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-borderDark bg-[#0c0c0e] py-14 px-6 md:px-12 text-xs text-zinc-400">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-        
-        {/* Brand & info */}
-        <div className="flex flex-col items-center md:items-start space-y-3">
+    <footer className="w-full border-t border-[#e8e6e0] bg-[#fbfaf7] py-14 px-6 md:px-14 text-xs text-[#787773]">
+      <div className="max-w-[1272px] mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+        {/* Brand */}
+        <div className="flex flex-col items-center md:items-start space-y-2.5">
           <Link
             href="/"
-            className="flex items-center space-x-3 group"
+            className="font-sans text-[22px] font-semibold tracking-[-0.035em] leading-7 text-[#111]"
             aria-label="Abhiral Jain Home"
           >
-            <div className="relative h-9 w-auto aspect-[539/333] transition-transform duration-300 group-hover:scale-105">
-              <Image
-                src="/logo-white.png"
-                alt="Abhiral Jain Logo"
-                width={140}
-                height={86}
-                className="h-full w-auto object-contain brightness-95 group-hover:brightness-110 filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] group-hover:drop-shadow-[0_0_12px_rgba(0,229,255,0.3)] transition-all duration-300"
-              />
-            </div>
+            Abhiral
+            <sup className="text-[10px] font-medium align-top relative -top-[1px] ml-[1px]">°</sup>
           </Link>
-          <p className="font-mono text-zinc-500 text-[11px] text-center md:text-left">
-            Creative Full-Stack Developer & ML Engineer • VIT Bhopal
+          <p className="text-[#787773] text-[13px] text-center md:text-left">
+            AI/ML Engineer &amp; Full-Stack Developer • VIT Bhopal
           </p>
         </div>
 
-        {/* Quick Nav Links */}
-        <div className="flex flex-wrap items-center justify-center gap-6 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-          <Link href="/experience-projects" className="hover:text-accent transition-colors">
-            Experience & Projects
+        {/* Navigation Links */}
+        <div className="flex flex-wrap items-center justify-center gap-6 text-[13px] font-medium text-[#1b1b1b]/80">
+          <Link href="/#top" className="hover:text-[#111] transition-colors">
+            Home
           </Link>
-          <span className="text-zinc-700">•</span>
-          <Link href="/tech-stack-resume" className="hover:text-accent transition-colors">
-            Tech Stack & Resume
+          <Link href="/#about" className="hover:text-[#111] transition-colors">
+            About
           </Link>
-          <span className="text-zinc-700">•</span>
-          <Link href="/get-in-touch" className="hover:text-accent transition-colors">
-            Get in Touch
+          <Link href="/#experience" className="hover:text-[#111] transition-colors">
+            Experience
+          </Link>
+          <Link href="/#projects" className="hover:text-[#111] transition-colors">
+            Projects
+          </Link>
+          <Link href="/#skills" className="hover:text-[#111] transition-colors">
+            Skills
+          </Link>
+          <Link href="/#resume" className="hover:text-[#111] transition-colors">
+            Resume
+          </Link>
+          <Link href="/#contact" className="hover:text-[#111] transition-colors">
+            Contact
           </Link>
         </div>
 
-        {/* Social connections */}
-        <div className="flex items-center space-x-6">
-          <Magnetic strength={0.3} range={50}>
-            <a
-              href="mailto:jainabhiral7@gmail.com"
-              className="flex items-center space-x-1.5 hover:text-accent transition-colors text-[#f5f5f7] py-1"
-              title="Email Abhiral Jain"
-            >
-              <Mail size={14} />
-              <span className="font-mono text-[11px]">Email</span>
-            </a>
-          </Magnetic>
-
-          <Magnetic strength={0.3} range={50}>
-            <a
-              href="https://www.linkedin.com/in/jainabhiral/?isSelfProfile=true"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-1.5 hover:text-accent transition-colors text-[#f5f5f7] py-1"
-              title="LinkedIn Profile"
-            >
-              <Linkedin size={14} />
-              <span className="font-mono text-[11px] flex items-center gap-0.5">
-                LinkedIn
-                <ArrowUpRight size={10} />
-              </span>
-            </a>
-          </Magnetic>
-
-          <Magnetic strength={0.3} range={50}>
-            <a
-              href="https://github.com/AbhiralJain07"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-1.5 hover:text-accent transition-colors text-[#f5f5f7] py-1"
-              title="GitHub Profile"
-            >
-              <Github size={14} />
-              <span className="font-mono text-[11px] flex items-center gap-0.5">
-                GitHub
-                <ArrowUpRight size={10} />
-              </span>
-            </a>
-          </Magnetic>
+        {/* Socials */}
+        <div className="flex items-center gap-5 text-[#141414]">
+          <a
+            href="mailto:jainabhiral7@gmail.com"
+            className="flex items-center gap-1.5 text-[13px] font-medium hover:opacity-70 transition-opacity py-1"
+            title="Email Abhiral Jain"
+          >
+            <Mail size={14} />
+            <span>Email</span>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/jainabhiral/?isSelfProfile=true"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-[13px] font-medium hover:opacity-70 transition-opacity py-1"
+            title="LinkedIn Profile"
+          >
+            <Linkedin size={14} />
+            <span>LinkedIn</span>
+            <ArrowUpRight size={11} />
+          </a>
+          <a
+            href="https://github.com/AbhiralJain07"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-[13px] font-medium hover:opacity-70 transition-opacity py-1"
+            title="GitHub Profile"
+          >
+            <Github size={14} />
+            <span>GitHub</span>
+            <ArrowUpRight size={11} />
+          </a>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-borderDark/40 flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-zinc-600 gap-2">
-        <div>
-          © {new Date().getFullYear()} Abhiral Jain. All rights reserved.
-        </div>
-        <div className="flex items-center gap-3">
+      <div className="max-w-[1272px] mx-auto mt-10 pt-6 border-t border-[#ebe9e4] flex flex-col sm:flex-row items-center justify-between text-[12px] text-[#8b8a87] gap-2">
+        <div>© {new Date().getFullYear()} Abhiral Jain. All rights reserved.</div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <span>Sub-200ms Latency</span>
           <span>•</span>
           <span>DPDP Act Compliant</span>
           <span>•</span>
-          <a href="/Abhiral_Jain_Resume.pdf" download="Abhiral_Jain_Resume.pdf" className="text-zinc-500 hover:text-accent transition-colors">
+          <a
+            href="/Abhiral_Jain_Resume.pdf"
+            download="Abhiral_Jain_Resume.pdf"
+            className="text-[#141414] hover:opacity-70 transition-opacity font-medium"
+          >
             Resume.pdf
           </a>
+          <span>•</span>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("toggle-terminal"))}
+            className="hover:text-[#141414] transition-colors"
+          >
+            CLI (`)
+          </button>
         </div>
       </div>
     </footer>

@@ -10,14 +10,11 @@ export default function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false);
   const [isMobile, setIsMobile] = useState(true);
 
-  // Signature portfolio accent color
-  const activeColor = "#00e5ff";
+  const inkColor = "#141414";
 
   useEffect(() => {
-    // Detect touch device or hoverless pointer
     const checkDevice = () => {
-      const mobile = window.matchMedia("(pointer: coarse)").matches;
-      setIsMobile(mobile);
+      setIsMobile(window.matchMedia("(pointer: coarse)").matches);
     };
 
     checkDevice();
@@ -29,13 +26,11 @@ export default function CustomCursor() {
     const ring = ringRef.current;
     if (!dot || !ring) return;
 
-    // Set initial centered coordinates
     gsap.set(dot, { xPercent: -50, yPercent: -50, scale: 1 });
     gsap.set(ring, { xPercent: -50, yPercent: -50, scale: 1 });
 
     const dotX = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power3.out" });
     const dotY = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power3.out" });
-
     const ringX = gsap.quickTo(ring, "x", { duration: 0.25, ease: "power3.out" });
     const ringY = gsap.quickTo(ring, "y", { duration: 0.25, ease: "power3.out" });
 
@@ -52,19 +47,13 @@ export default function CustomCursor() {
       ringY(e.clientY);
     };
 
-    const onMouseLeave = () => {
-      setIsVisible(false);
-    };
-
-    const onMouseEnter = () => {
-      setIsVisible(true);
-    };
+    const onMouseLeave = () => setIsVisible(false);
+    const onMouseEnter = () => setIsVisible(true);
 
     window.addEventListener("mousemove", onMouseMove);
     document.addEventListener("mouseleave", onMouseLeave);
     document.addEventListener("mouseenter", onMouseEnter);
 
-    // Event Delegation for hover effects
     const onMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (!target) return;
@@ -77,36 +66,26 @@ export default function CustomCursor() {
       if (projectCard) {
         const text = projectCard.getAttribute("data-cursor") || "VIEW";
         setCursorText(text);
-        
-        // Morph ring into a larger view pill
         gsap.to(ring, {
-          width: 84,
-          height: 84,
-          backgroundColor: "rgba(0, 229, 255, 0.2)",
-          borderColor: activeColor,
-          borderWidth: "1.5px",
-          duration: 0.3,
-          ease: "power2.out",
-        });
-        gsap.to(dot, {
-          scale: 0,
-          duration: 0.2,
-        });
-      } else if (interactive) {
-        // Subtle scale effect on interactive links and buttons
-        gsap.to(ring, {
-          scale: 1.7,
-          borderColor: activeColor,
-          backgroundColor: "rgba(0, 229, 255, 0.06)",
+          width: 78,
+          height: 78,
+          backgroundColor: "#141414",
+          borderColor: inkColor,
           borderWidth: "1px",
-          duration: 0.3,
+          duration: 0.28,
           ease: "power2.out",
         });
-        gsap.to(dot, {
-          scale: 0.5,
-          backgroundColor: activeColor,
-          duration: 0.2,
+        gsap.to(dot, { scale: 0, duration: 0.18 });
+      } else if (interactive) {
+        gsap.to(ring, {
+          scale: 1.55,
+          borderColor: "rgba(20, 20, 20, 0.45)",
+          backgroundColor: "rgba(20, 20, 20, 0.05)",
+          borderWidth: "1px",
+          duration: 0.28,
+          ease: "power2.out",
         });
+        gsap.to(dot, { scale: 0.5, backgroundColor: inkColor, duration: 0.18 });
       }
     };
 
@@ -118,7 +97,6 @@ export default function CustomCursor() {
         "a, button, select, input, textarea, [role='button'], [data-hover]"
       );
       const leavingProject = target.closest("[data-cursor]");
-
       const nextTarget = e.relatedTarget as HTMLElement;
       const enteringInteractive = nextTarget?.closest(
         "a, button, select, input, textarea, [role='button'], [data-hover]"
@@ -128,49 +106,41 @@ export default function CustomCursor() {
       if (leavingProject && !enteringProject) {
         setCursorText("");
         gsap.to(ring, {
-          width: 32,
-          height: 32,
+          width: 30,
+          height: 30,
           scale: 1,
           backgroundColor: "transparent",
-          borderColor: "rgba(245, 245, 247, 0.3)",
-          borderWidth: "1.5px",
-          duration: 0.3,
+          borderColor: "rgba(20, 20, 20, 0.28)",
+          borderWidth: "1.25px",
+          duration: 0.28,
           ease: "power2.out",
         });
-        gsap.to(dot, {
-          scale: 1,
-          backgroundColor: activeColor,
-          duration: 0.2,
-        });
+        gsap.to(dot, { scale: 1, backgroundColor: inkColor, duration: 0.18 });
       }
 
       if (leavingInteractive && !enteringInteractive && !enteringProject) {
         gsap.to(ring, {
           scale: 1,
-          width: 32,
-          height: 32,
+          width: 30,
+          height: 30,
           backgroundColor: "transparent",
-          borderColor: "rgba(245, 245, 247, 0.3)",
-          borderWidth: "1.5px",
-          duration: 0.3,
+          borderColor: "rgba(20, 20, 20, 0.28)",
+          borderWidth: "1.25px",
+          duration: 0.28,
           ease: "power2.out",
         });
-        gsap.to(dot, {
-          scale: 1,
-          backgroundColor: activeColor,
-          duration: 0.2,
-        });
+        gsap.to(dot, { scale: 1, backgroundColor: inkColor, duration: 0.18 });
       }
     };
 
     const onMouseDown = () => {
-      gsap.to(ring, { scale: 0.85, duration: 0.15 });
-      gsap.to(dot, { scale: 1.4, duration: 0.15 });
+      gsap.to(ring, { scale: 0.85, duration: 0.14 });
+      gsap.to(dot, { scale: 1.35, duration: 0.14 });
     };
 
     const onMouseUp = () => {
-      gsap.to(ring, { scale: 1, duration: 0.2 });
-      gsap.to(dot, { scale: 1, duration: 0.2 });
+      gsap.to(ring, { scale: 1, duration: 0.18 });
+      gsap.to(dot, { scale: 1, duration: 0.18 });
     };
 
     document.addEventListener("mouseover", onMouseOver);
@@ -198,23 +168,20 @@ export default function CustomCursor() {
         isVisible ? "opacity-100" : "opacity-0"
       }`}
     >
-      {/* Trailing Ring */}
       <div
         ref={ringRef}
-        className="fixed top-0 left-0 w-8 h-8 rounded-full border-1.5 border-[#f5f5f7]/30 pointer-events-none flex items-center justify-center overflow-hidden transition-[background-color,border-color] duration-300"
+        className="fixed top-0 left-0 w-[30px] h-[30px] rounded-full border border-[#141414]/30 pointer-events-none flex items-center justify-center overflow-hidden transition-[background-color,border-color] duration-300"
         style={{ willChange: "transform, width, height" }}
       >
         {cursorText && (
-          <span className="text-[10px] font-bold tracking-widest text-black select-none uppercase font-display animate-fade-in">
+          <span className="text-[10px] font-medium tracking-widest text-[#fbfaf7] select-none uppercase font-sans">
             {cursorText}
           </span>
         )}
       </div>
-
-      {/* Inner Dot */}
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 w-2 h-2 rounded-full pointer-events-none bg-accent"
+        className="fixed top-0 left-0 w-[7px] h-[7px] rounded-full pointer-events-none bg-[#141414]"
         style={{ willChange: "transform" }}
       />
     </div>
