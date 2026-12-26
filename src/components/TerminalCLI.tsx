@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Terminal, X } from "lucide-react";
+import { Terminal, X, Volume2, VolumeX } from "lucide-react";
 import { getProjects, Project } from "@/lib/data";
 import gsap from "gsap";
 
@@ -10,13 +10,32 @@ interface LogLine {
   type: "input" | "output" | "error" | "system";
 }
 
+const ALL_COMMANDS = [
+  "help",
+  "about",
+  "whoami",
+  "contact",
+  "experience",
+  "resume",
+  "cv",
+  "skills",
+  "projects",
+  "project",
+  "hud",
+  "matrix",
+  "clear",
+  "exit",
+];
+
 export default function TerminalCLI() {
   const [isOpen, setIsOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false); // Keystroke audio OFF by default
   const [history, setHistory] = useState<LogLine[]>([
-    { text: "AJ_OS [Version 1.04.26]", type: "system" },
-    { text: "(c) 2026 Abhiral Jain Corporation. All rights reserved.", type: "system" },
+    { text: "AJ_OS [Version 1.05.26 - Production Build]", type: "system" },
+    { text: "(c) 2026 Abhiral Jain. All rights reserved.", type: "system" },
     { text: "", type: "system" },
-    { text: "Type 'help' to fetch command directory or press ` to close.", type: "system" },
+    { text: "Type 'help' to fetch command directory or press ` to toggle drawer.", type: "system" },
+    { text: "Tip: Press Tab for command autocompletion.", type: "system" },
     { text: "", type: "system" },
   ]);
   const [inputValue, setInputValue] = useState("");
@@ -32,15 +51,17 @@ export default function TerminalCLI() {
 
   // Web Audio keypress click synthesizer
   const playKeyPressSound = () => {
+    if (!soundEnabled) return;
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
       osc.type = "sine";
-      // Mechanical sound signature: short duration high frequency pop
       osc.frequency.setValueAtTime(600 + Math.random() * 400, ctx.currentTime);
       gain.gain.setValueAtTime(0.04, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
@@ -50,14 +71,13 @@ export default function TerminalCLI() {
       osc.start();
       osc.stop(ctx.currentTime + 0.04);
     } catch {
-      // Ignore initial audio block flags
+      // Ignore audio block flags
     }
   };
 
   // Keyboard shortcut ` (backtick) global listener
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      // Toggle Matrix state off with any key
       if (isMatrix) {
         setIsMatrix(false);
         e.preventDefault();
@@ -65,13 +85,12 @@ export default function TerminalCLI() {
       }
 
       if (e.key === "`" || e.key === "~") {
-        // Prevent toggle if user is typing in forms / admin console
         const active = document.activeElement;
-        const isInput = active && (
-          active.tagName === "INPUT" ||
-          active.tagName === "TEXTAREA" ||
-          active.getAttribute("contenteditable") === "true"
-        );
+        const isInput =
+          active &&
+          (active.tagName === "INPUT" ||
+            active.tagName === "TEXTAREA" ||
+            active.getAttribute("contenteditable") === "true");
 
         if (!isInput) {
           e.preventDefault();
@@ -87,11 +106,10 @@ export default function TerminalCLI() {
   // Focus input when opened
   useEffect(() => {
     if (isOpen) {
-      // Slide-in animation using GSAP
       gsap.fromTo(
         drawerRef.current,
         { x: "100%" },
-        { x: "0%", duration: 0.5, ease: "power3.out" }
+        { x: "0%", duration: 0.45, ease: "power3.out" }
       );
       setTimeout(() => {
         inputRef.current?.focus();
@@ -128,18 +146,16 @@ export default function TerminalCLI() {
     const fontSize = 11;
     const columns = Math.floor(canvas.width / fontSize);
 
-    // Initialize drop points
     const drops: number[] = [];
     for (let i = 0; i < columns; i++) {
       drops[i] = Math.random() * -100;
     }
 
     const draw = () => {
-      // Semi-transparent background to create trailing motion
       ctx.fillStyle = "rgba(7, 7, 8, 0.08)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = "#00e5ff"; // Terminal style cyan
+      ctx.fillStyle = "#00e5ff";
       ctx.font = `${fontSize}px monospace`;
 
       for (let i = 0; i < drops.length; i++) {
@@ -149,7 +165,6 @@ export default function TerminalCLI() {
 
         ctx.fillText(text, x, y);
 
-        // Reset drop position randomly once it reaches bottom of page
         if (y > canvas.height && Math.random() > 0.975) {
           drops[i] = 0;
         }
@@ -171,11 +186,9 @@ export default function TerminalCLI() {
     const trimmed = commandStr.trim();
     if (!trimmed) return;
 
-    // Save to command history
     setCommandHistory((prev) => [trimmed, ...prev.filter((c) => c !== trimmed)].slice(0, 30));
     setHistoryIndex(-1);
 
-    // Print command line run
     setHistory((prev) => [...prev, { text: `visitor@aj_os:~$ ${trimmed}`, type: "input" }]);
 
     const parts = trimmed.split(" ");
@@ -187,19 +200,43 @@ export default function TerminalCLI() {
         setHistory((prev) => [
           ...prev,
           { text: "--------------------------------------------------------", type: "system" },
-          { text: "AJ_OS SHELL UTILITIES V1.04 COMMAND DIRECTORY:", type: "system" },
-          { text: "  help       - List terminal utilities.", type: "system" },
-          { text: "  about      - Read developer biography description.", type: "system" },
+          { text: "AJ_OS SHELL UTILITIES V1.05 COMMAND DIRECTORY:", type: "system" },
+          { text: "  whoami     - Identity, credentials, and active system context.", type: "system" },
+          { text: "  about      - Read developer biography and mission statement.", type: "system" },
+          { text: "  contact    - Instant email, LinkedIn, and GitHub coordinates.", type: "system" },
           { text: "  experience - Query career roles, impact metrics, and leadership.", type: "system" },
           { text: "  resume     - Download or open Abhiral's verified PDF resume.", type: "system" },
           { text: "  skills     - Query full stack & ML technical stack.", type: "system" },
-          { text: "  projects   - Query developer database projects.", type: "system" },
+          { text: "  projects   - Query verified production architectures.", type: "system" },
           { text: "  project    - Inspect project details. Usage: project <num>", type: "system" },
-          { text: "  hud        - Fetch live visitor archetype telemetry from ML HUD.", type: "system" },
           { text: "  matrix     - Toggle green matrix screensaver overlay.", type: "system" },
           { text: "  clear      - Flush terminal logs buffer.", type: "system" },
-          { text: "  exit       - Terminate terminal session.", type: "system" },
+          { text: "  exit       - Terminate terminal drawer session.", type: "system" },
           { text: "--------------------------------------------------------", type: "system" },
+        ]);
+        break;
+
+      case "whoami":
+        setHistory((prev) => [
+          ...prev,
+          { text: "SYS IDENTITY: ABHIRAL JAIN", type: "system" },
+          { text: "  ROLE         : AI/ML Engineer & Full-Stack Developer", type: "system" },
+          { text: "  AFFILIATION  : Lead Researcher & Development Lead at EvolVIT", type: "system" },
+          { text: "  EDUCATION    : B.Tech CSE (AI & ML), VIT Bhopal University (2024 - 2028)", type: "system" },
+          { text: "  CORE METRICS : DPDP 2023 Compliant Systems • Sub-200ms ML Inference", type: "system" },
+          { text: "  STATUS       : Available for select engineering & research roles", type: "system" },
+        ]);
+        break;
+
+      case "contact":
+      case "email":
+        setHistory((prev) => [
+          ...prev,
+          { text: "DIRECT CONTACT CHANNELS:", type: "system" },
+          { text: "  EMAIL    : jainabhiral7@gmail.com", type: "system" },
+          { text: "  LINKEDIN : https://linkedin.com/in/jainabhiral", type: "system" },
+          { text: "  GITHUB   : https://github.com/AbhiralJain07", type: "system" },
+          { text: "  PORTFOLIO: https://abhiral-jain.vercel.app", type: "system" },
         ]);
         break;
 
@@ -213,8 +250,9 @@ export default function TerminalCLI() {
           { text: "FETCHING RESUME: Opening /Abhiral_Jain_Resume.pdf...", type: "system" },
           { text: "  CANDIDATE  : Abhiral Jain", type: "system" },
           { text: "  EDUCATION  : B.Tech CSE (AI & ML), VIT Bhopal University (2024-2028)", type: "system" },
-          { text: "  ROLES      : Software Dev Intern (WEWIN), Full Stack Intern (Datatrack), Lead (EvolVIT)", type: "system" },
-          { text: "  PDF STATUS : Download triggered / Opened in new browser tab.", type: "system" },
+          { text: "  LEADERSHIP : Lead Researcher & Development Lead (EvolVIT)", type: "system" },
+          { text: "  INTERNSHIPS: Software Dev Intern (WEWIN), Full Stack Intern (Datatrack)", type: "system" },
+          { text: "  PDF STATUS : Download triggered / Opened in browser tab.", type: "system" },
         ]);
         break;
 
@@ -222,48 +260,50 @@ export default function TerminalCLI() {
         setHistory((prev) => [
           ...prev,
           { text: "SYS PROFILE: ABHIRAL JAIN", type: "system" },
-          { text: "  ROLE   : Creative Developer & Machine Learning Lead", type: "system" },
-          { text: "  TEAMS  : Researcher and development team lead at EvolVIT", type: "system" },
-          { text: "  SPECIAL: DPDP Act SaaS architectures, sub-200ms ML model inference", type: "system" },
+          { text: "  ROLE   : AI/ML Engineer & Full-Stack Developer", type: "system" },
+          { text: "  TEAMS  : Lead Researcher & Development Lead at EvolVIT", type: "system" },
+          { text: "  FOCUS  : DPDP 2023 microservices, sub-200ms machine learning pipelines", type: "system" },
           { text: "  MISSION: Bridging low-level data engineering with visually premium layouts.", type: "system" },
         ]);
+        break;
+
       case "experience":
       case "roles":
       case "career":
         setHistory((prev) => [
           ...prev,
           { text: "=================== CAREER & LEADERSHIP ===================", type: "system" },
-          { text: "  [1] EvolVIT — Lead Researcher & Development Team Lead (Aug 2024 — Present)", type: "system" },
+          { text: "  [1] EvolVIT — Lead Researcher & Development Lead (Aug 2024 — Present)", type: "system" },
           { text: "      • Microservices architecture, n8n event pipelines, sub-200ms ML inference", type: "system" },
-          { text: "  [2] VIT Bhopal University — Founder & President (100th Official Club) (2024 — Present)", type: "system" },
-          { text: "      • Placed 50+ peers into verified industry & startup internships", type: "system" },
-          { text: "  [3] WEWIN — Software Development Intern (2024)", type: "system" },
+          { text: "      • Mentored developers and placed 50+ peers into verified tech internships", type: "system" },
+          { text: "  [2] WEWIN — Software Development Intern (May 2025 - June 2025)", type: "system" },
           { text: "      • Built modular Express/Node.js REST APIs and reduced latency bottlenecks", type: "system" },
-          { text: "  [4] Datatrack — Full Stack Web Intern (2024)", type: "system" },
+          { text: "  [3] Datatrack — Full Stack Web Intern (April 2025 — June 2025)", type: "system" },
           { text: "      • Real-time data telemetry dashboards, PostgreSQL indexing optimization", type: "system" },
           { text: "===========================================================", type: "system" },
         ]);
         break;
 
       case "skills":
+      case "stack":
         setHistory((prev) => [
           ...prev,
           { text: "=================== SOFTWARE STACK ===================", type: "system" },
-          { text: "  FRONT-END  :: TypeScript, JavaScript, Next.js, React, GSAP, CSS, Three.js", type: "system" },
-          { text: "  BACK-END   :: Node.js, Express, Python, Flask, n8n Backend Automation", type: "system" },
-          { text: "  DATABASE   :: PostgreSQL, MongoDB, Cloud Firestore, Supabase SDK", type: "system" },
-          { text: "  ML ENGINE  :: Scikit-Learn, NumPy, Pandas, InsightFace Classifier", type: "system" },
-          { text: "  CORE ARCh  :: JWT, RBAC security, DPDP compliance audit rules", type: "system" },
+          { text: "  FRONT-END  :: TypeScript, JavaScript, Next.js 14, React 18, GSAP, Three.js", type: "system" },
+          { text: "  BACK-END   :: Node.js, Express, Python, Flask, ASP.NET Core, n8n Automation", type: "system" },
+          { text: "  DATABASE   :: PostgreSQL, MongoDB, Redis, Entity Framework Core", type: "system" },
+          { text: "  ML ENGINE  :: Scikit-Learn, NumPy, Pandas, Gradient Boosting, InsightFace", type: "system" },
+          { text: "  CORE ARCH  :: JWT, RBAC security, DPDP compliance, Microservice isolation", type: "system" },
           { text: "======================================================", type: "system" },
         ]);
         break;
 
       case "projects":
         setHistory((prev) => {
-          const lines = projects.map((p, idx) => `  [${idx + 1}] ${p.title}`);
+          const lines = projects.map((p, idx) => `  [${idx + 1}] ${p.title} (${p.category})`);
           return [
             ...prev,
-            { text: "SHOWCASING SECURE DATABASE ENTRIES:", type: "system" },
+            { text: "SHOWCASING VERIFIED FLAGSHIP ARCHITECTURES:", type: "system" },
             ...lines.map((l) => ({ text: l, type: "system" as const })),
             { text: "(Type 'project <num>' to print structural case study logs)", type: "system" },
           ];
@@ -283,6 +323,7 @@ export default function TerminalCLI() {
             ...prev,
             { text: `--------------------------------------------------------`, type: "system" },
             { text: `TITLE       : ${p.title}`, type: "system" },
+            { text: `METRIC      : ${p.metrics || "Production Verified"}`, type: "system" },
             { text: `DESCRIPTION : ${p.description}`, type: "system" },
             { text: `STACK       : ${p.technologies.join(", ")}`, type: "system" },
             { text: `LINK        : ${p.project_url || "N/A"}`, type: "system" },
@@ -293,35 +334,10 @@ export default function TerminalCLI() {
         break;
 
       case "hud": {
-        const telemetry = (window as unknown as {
-          __visitorTelemetry?: {
-            activeArchetype: string;
-            probabilities: Record<string, number>;
-            dwellTime: number;
-            idleRatio: number;
-            cursorVelocity: number;
-            scrollDepth: number;
-            hoverCount: { visual: number; tech: number; nav: number };
-          };
-        }).__visitorTelemetry;
-        if (telemetry) {
-          setHistory((prev) => [
-            ...prev,
-            { text: "============= ACTIVE USER TELEMETRY RECORD =============", type: "system" },
-            { text: `  PRED_ARCHETYPE  :: ${telemetry.activeArchetype} (${telemetry.probabilities[telemetry.activeArchetype]}%)`, type: "system" },
-            { text: `  SESSION_TIME    :: ${telemetry.dwellTime}s`, type: "system" },
-            { text: `  IDLE_RATIO      :: ${telemetry.idleRatio}%`, type: "system" },
-            { text: `  CURS_VELOCITY   :: ${telemetry.cursorVelocity} px/s`, type: "system" },
-            { text: `  SCROLL_POSITION :: ${telemetry.scrollDepth}% depth`, type: "system" },
-            { text: `  HOVERS_DENSITY  :: visual:${telemetry.hoverCount.visual} | tech:${telemetry.hoverCount.tech} | nav:${telemetry.hoverCount.nav}`, type: "system" },
-            { text: "=======================================================", type: "system" },
-          ]);
-        } else {
-          setHistory((prev) => [
-            ...prev,
-            { text: "ERROR: Classification telemetry dashboard offline. Mount AnalyticsHUD component.", type: "error" },
-          ]);
-        }
+        setHistory((prev) => [
+          ...prev,
+          { text: "Telemetry HUD disabled: Focused on verified production systems and research.", type: "system" },
+        ]);
         break;
       }
 
@@ -335,10 +351,9 @@ export default function TerminalCLI() {
 
       case "exit":
       case "close":
-        // Close drawer with GSAP slide-out
         gsap.to(drawerRef.current, {
           x: "100%",
-          duration: 0.4,
+          duration: 0.35,
           ease: "power3.in",
           onComplete: () => setIsOpen(false),
         });
@@ -347,20 +362,37 @@ export default function TerminalCLI() {
       default:
         setHistory((prev) => [
           ...prev,
-          { text: `ERROR: command not found: "${cmd}". Run "help" to see valid arguments.`, type: "error" },
+          { text: `ERROR: command not found: "${cmd}". Type "help" to see valid commands.`, type: "error" },
         ]);
     }
   };
 
-  // Keyboard action parser inside terminal input
+  // Keyboard action parser inside terminal input including Tab-completion
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     playKeyPressSound();
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const current = inputValue.trim().toLowerCase();
+      if (!current) return;
+
+      const matching = ALL_COMMANDS.filter((c) => c.startsWith(current));
+      if (matching.length === 1) {
+        setInputValue(matching[0]);
+      } else if (matching.length > 1) {
+        setHistory((prev) => [
+          ...prev,
+          { text: `visitor@aj_os:~$ ${inputValue}`, type: "input" },
+          { text: `Suggestions: ${matching.join("   ")}`, type: "system" },
+        ]);
+      }
+      return;
+    }
 
     if (e.key === "Enter") {
       runCommand(inputValue);
       setInputValue("");
     } else if (e.key === "ArrowUp") {
-      // Command history backward navigation
       e.preventDefault();
       if (commandHistory.length > 0) {
         const nextIndex = Math.min(historyIndex + 1, commandHistory.length - 1);
@@ -368,7 +400,6 @@ export default function TerminalCLI() {
         setInputValue(commandHistory[nextIndex]);
       }
     } else if (e.key === "ArrowDown") {
-      // Command history forward navigation
       e.preventDefault();
       const nextIndex = historyIndex - 1;
       setHistoryIndex(nextIndex);
@@ -384,13 +415,12 @@ export default function TerminalCLI() {
   const handleClose = () => {
     gsap.to(drawerRef.current, {
       x: "100%",
-      duration: 0.4,
+      duration: 0.35,
       ease: "power3.in",
       onComplete: () => setIsOpen(false),
     });
   };
 
-  // Listen to custom event toggles from external page buttons
   useEffect(() => {
     const handleToggleEvent = () => {
       setIsOpen((prev) => !prev);
@@ -406,7 +436,7 @@ export default function TerminalCLI() {
     <div
       ref={drawerRef}
       onClick={() => inputRef.current?.focus()}
-      className="fixed top-0 right-0 h-screen w-full md:w-[600px] z-[100] bg-[#070708]/95 border-l border-borderDark backdrop-blur-md shadow-[0_0_80px_rgba(0,0,0,0.95)] flex flex-col font-mono text-[11px] text-zinc-400 select-none"
+      className="fixed top-0 right-0 h-screen w-full md:w-[620px] z-[100] bg-[#070708]/95 border-l border-borderDark backdrop-blur-md shadow-[0_0_80px_rgba(0,0,0,0.95)] flex flex-col font-mono text-[11px] text-zinc-400 select-none"
     >
       {/* Scanline CRT overlay filter */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.3)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[size:100%_4px,3px_100%] pointer-events-none z-10 opacity-30" />
@@ -429,12 +459,36 @@ export default function TerminalCLI() {
             AJ_OS://COMMAND_DRAWER
           </span>
         </div>
-        <button
-          onClick={handleClose}
-          className="p-1 hover:bg-borderDark rounded text-zinc-500 hover:text-accent transition-all cursor-none"
-        >
-          <X size={14} />
-        </button>
+
+        <div className="flex items-center space-x-2">
+          {/* Audio toggle button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setSoundEnabled(!soundEnabled);
+            }}
+            className={`p-1.5 rounded transition-all flex items-center gap-1 text-[10px] ${
+              soundEnabled
+                ? "bg-accent/20 text-accent border border-accent/30"
+                : "text-zinc-500 hover:text-zinc-300"
+            }`}
+            title={soundEnabled ? "Mute audio clicks" : "Enable mechanical key sound"}
+          >
+            {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
+            <span className="hidden sm:inline">{soundEnabled ? "AUDIO ON" : "MUTED"}</span>
+          </button>
+
+          {/* Close button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleClose();
+            }}
+            className="p-1 hover:bg-borderDark rounded text-zinc-500 hover:text-accent transition-all cursor-pointer"
+          >
+            <X size={14} />
+          </button>
+        </div>
       </div>
 
       {/* CONSOLE DISPLAY LOG BUFFER */}
@@ -442,7 +496,7 @@ export default function TerminalCLI() {
         {history.map((line, idx) => {
           let colorClass = "text-zinc-400";
           if (line.type === "input") colorClass = "text-emerald-400 font-medium";
-          else if (line.type === "error") colorClass = "text-red-500 font-bold";
+          else if (line.type === "error") colorClass = "text-red-400 font-semibold";
           else if (line.type === "system") colorClass = "text-[#00e5ff]/90";
 
           return (
@@ -455,7 +509,7 @@ export default function TerminalCLI() {
       </div>
 
       {/* INPUT COMMAND FIELD */}
-      <div className="p-5 border-t border-borderDark bg-[#09090b] flex items-center space-x-2 relative z-10">
+      <div className="p-4 border-t border-borderDark bg-[#09090b] flex items-center space-x-2 relative z-10">
         <span className="text-emerald-500 font-bold">visitor@aj_os:~$</span>
         <input
           ref={inputRef}
@@ -463,12 +517,14 @@ export default function TerminalCLI() {
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="flex-grow bg-transparent border-none outline-none text-emerald-400 font-medium caret-[#00e5ff] w-full"
+          placeholder="Type command (try 'whoami' or 'help')..."
+          className="flex-grow bg-transparent border-none outline-none text-emerald-400 font-medium caret-[#00e5ff] w-full text-xs placeholder:text-zinc-600"
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck="false"
         />
+        <span className="text-[9px] text-zinc-600 hidden sm:inline">[Tab ⇥ Auto]</span>
       </div>
     </div>
   );
