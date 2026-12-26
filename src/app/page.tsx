@@ -15,7 +15,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Github } from "@/components/Icons";
-import HeroParallax from "@/components/HeroParallax";
+import dynamic from "next/dynamic";
 import InteractivePhotoCard from "@/components/InteractivePhotoCard";
 import SectionHeader from "@/components/SectionHeader";
 import MetricsGrid from "@/components/MetricsGrid";
@@ -25,6 +25,8 @@ import { getProfile, getProjects, Profile, Project } from "@/lib/data";
 import { getProjectImage } from "@/lib/utils";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const Centrepiece = dynamic(() => import("@/components/Centrepiece"), { ssr: false });
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -100,10 +102,13 @@ export default function Home() {
       {/* Background ambient lighting */}
       <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-accent/5 rounded-full blur-[140px] -z-10" />
 
+      <Centrepiece />
+
       {/* --- SECTION 1: HERO / INTRO CONTENT --- */}
       <section
         ref={heroRef}
-        className="min-h-[90vh] w-full flex flex-col justify-between pt-28 sm:pt-32 pb-12 px-6 md:px-12 max-w-7xl mx-auto relative"
+        data-pose
+        className="min-h-[90vh] w-full flex flex-col justify-between pt-28 sm:pt-32 pb-12 px-6 md:px-12 max-w-7xl mx-auto relative z-10"
       >
         {/* Top Status Bar: Availability Badge + Terminal Hint */}
         <div className="reveal-fade flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -210,10 +215,8 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Column: Hero Visual Showcase */}
-          <div className="lg:col-span-5 reveal-fade flex flex-col items-center justify-center relative">
-            <HeroParallax />
-          </div>
+          {/* Right column stays empty: the 3D centrepiece sits here */}
+          <div aria-hidden className="hidden lg:block lg:col-span-5 h-[520px]" />
         </div>
 
         {/* Scroll cue indicator */}
@@ -234,7 +237,8 @@ export default function Home() {
       <section
         id="featured-work"
         ref={featuredSectionRef}
-        className="w-full py-24 px-6 md:px-12 border-t border-borderDark relative bg-[#09090b]"
+        data-pose
+        className="w-full py-24 px-6 md:px-12 border-t border-borderDark relative z-10"
       >
         <div className="max-w-7xl mx-auto space-y-16">
           {/* Header with View All Link */}
@@ -399,7 +403,8 @@ export default function Home() {
       {/* --- SECTION 3: BIOGRAPHY & 3D INTERACTION --- */}
       <section
         id="about"
-        className="w-full flex items-center py-24 px-6 md:px-12 border-t border-borderDark relative"
+        data-pose
+        className="w-full flex items-center py-24 px-6 md:px-12 border-t border-borderDark relative z-10"
       >
         <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           {/* Bio text column */}
@@ -433,7 +438,8 @@ export default function Home() {
       {/* --- SECTION 4: MULTI-PAGE PORTAL DIRECTORY --- */}
       <section
         ref={portalSectionRef}
-        className="w-full py-24 px-6 md:px-12 border-t border-borderDark relative bg-gradient-to-b from-transparent via-[#0f0f12] to-transparent"
+        data-pose
+        className="w-full py-24 px-6 md:px-12 border-t border-borderDark relative z-10"
       >
         <div className="max-w-7xl mx-auto w-full space-y-16">
           <SectionHeader
@@ -473,7 +479,7 @@ export default function Home() {
       </section>
 
       {/* --- SECTION 5: CALL TO ACTION FOOTER BANNER --- */}
-      <section className="w-full py-20 px-6 md:px-12 border-t border-borderDark relative overflow-hidden bg-[#0c0c0e]">
+      <section data-pose className="w-full py-20 px-6 md:px-12 border-t border-borderDark relative z-10">
         <div className="max-w-4xl mx-auto text-center space-y-8 relative z-10">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent font-mono text-[11px] uppercase tracking-wider">
             <Sparkles size={12} />
