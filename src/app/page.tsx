@@ -28,7 +28,7 @@ import ParticlePortraitScroll from "@/components/ParticlePortraitScroll";
 import InteractivePhotoCard from "@/components/InteractivePhotoCard";
 import SectionHeader from "@/components/SectionHeader";
 import MetricsGrid from "@/components/MetricsGrid";
-import ExperienceCard from "@/components/ExperienceCard";
+import DepthExperience from "@/components/DepthExperience";
 import CategoryFilter from "@/components/CategoryFilter";
 import ProjectCard from "@/components/ProjectCard";
 import {
@@ -50,7 +50,7 @@ export default function Home() {
     bio_text: "",
     availability_status: true,
   });
-  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [experiences] = useState<Experience[]>(() => getExperiences());
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
@@ -70,7 +70,6 @@ export default function Home() {
 
   useEffect(() => {
     setProfile(getProfile());
-    setExperiences(getExperiences());
     setProjects(getProjects());
   }, []);
 
@@ -276,40 +275,23 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --- SECTION 4: EXPERIENCE (3D Cards Rotate Slider) --- */}
+      {/* --- SECTION 4: EXPERIENCE (Depth Flight 3D Scroll) --- */}
       <section
         id="experience"
-        className="w-full border-t border-[#e8e6e0] relative z-10 scroll-mt-0 bg-[#fbfaf7]"
+        className="w-full border-t border-[#e8e6e0] relative z-10 scroll-mt-0 bg-[#fafaf7] pt-16 md:pt-20"
       >
-        <CardsRotateSlider
-          resetKey={`exp-${experiences.length}`}
-          footerLabel="Scroll to rotate experience"
-          cardClassName="w-[310px] sm:w-[340px] md:w-[365px]"
-          trackPaddingClassName="pl-[calc(50vw-182px)] pr-[calc(50vw-182px)] max-md:pl-[calc(50vw-170px)] max-md:pr-[calc(50vw-170px)] max-sm:pl-[calc(50vw-155px)] max-sm:pr-[calc(50vw-155px)]"
-          rotationAmount={0.9}
-          verticalDrift={0.85}
-          perspective={1200}
-          header={
-            <SectionHeader
-              badge="02 / Career & Leadership"
-              title={
-                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
-                  Work <span className="italic font-normal">experience.</span>
-                </h2>
-              }
-              subtitle="Industry internships, production engineering, and leadership across tech communities."
-            />
-          }
-          items={experiences.map((exp, idx) => (
-            <ExperienceCard
-              key={exp.id}
-              experience={exp}
-              index={idx}
-              totalCount={experiences.length}
-              compact
-            />
-          ))}
-        />
+        <div className="max-w-[1272px] mx-auto px-6 md:px-14 pb-8">
+          <SectionHeader
+            badge="02 / Career & Leadership"
+            title={
+              <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                Work <span className="italic font-normal">experience.</span>
+              </h2>
+            }
+            subtitle="Industry internships, production engineering, and leadership across tech communities."
+          />
+        </div>
+        <DepthExperience items={experiences} />
       </section>
 
       {/* --- SECTION 5: FEATURED PROJECTS (3D Cards Rotate Slider) --- */}

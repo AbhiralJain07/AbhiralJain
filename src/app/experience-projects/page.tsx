@@ -6,8 +6,8 @@ import { ArrowRight } from "lucide-react";
 import SectionHeader from "@/components/SectionHeader";
 import MetricsGrid from "@/components/MetricsGrid";
 import CategoryFilter from "@/components/CategoryFilter";
-import ExperienceCard from "@/components/ExperienceCard";
 import ProjectCard from "@/components/ProjectCard";
+import DepthExperience from "@/components/DepthExperience";
 import CardsRotateSlider from "@/components/ui/cards-rotate-slider";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -19,19 +19,15 @@ if (typeof window !== "undefined") {
 }
 
 export default function ExperienceProjectsPage() {
-  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [experiences, setExperiences] = useState<Experience[]>(() => getExperiences());
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
   const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    async function loadData() {
-      const [exps, projs] = await Promise.all([getExperiences(), getProjects()]);
-      setExperiences(exps);
-      setProjects(projs);
-    }
-    loadData();
+    setExperiences(getExperiences());
+    setProjects(getProjects());
   }, []);
 
   useEffect(() => {
@@ -95,37 +91,20 @@ export default function ExperienceProjectsPage() {
 
       <section
         id="experience-section"
-        className="w-full border-t border-[#e8e6e0] bg-[#fbfaf7]"
+        className="w-full border-t border-[#e8e6e0] bg-[#fafaf7] pt-16 md:pt-20"
       >
-        <CardsRotateSlider
-          resetKey={`exp-page-${experiences.length}`}
-          footerLabel="Scroll to rotate experience"
-          cardClassName="w-[310px] sm:w-[340px] md:w-[365px]"
-          trackPaddingClassName="pl-[calc(50vw-182px)] pr-[calc(50vw-182px)] max-md:pl-[calc(50vw-170px)] max-md:pr-[calc(50vw-170px)] max-sm:pl-[calc(50vw-155px)] max-sm:pr-[calc(50vw-155px)]"
-          rotationAmount={0.9}
-          verticalDrift={0.85}
-          perspective={1200}
-          header={
-            <SectionHeader
-              badge="Career & Leadership"
-              title={
-                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
-                  Work <span className="italic font-normal">experience.</span>
-                </h2>
-              }
-              subtitle="Direct industry internships, software engineering responsibilities, and leadership roles."
-            />
-          }
-          items={experiences.map((exp, idx) => (
-            <ExperienceCard
-              key={exp.id}
-              experience={exp}
-              index={idx}
-              totalCount={experiences.length}
-              compact
-            />
-          ))}
-        />
+        <div className="max-w-[1272px] mx-auto px-6 md:px-14 pb-8">
+          <SectionHeader
+            badge="Career & Leadership"
+            title={
+              <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                Work <span className="italic font-normal">experience.</span>
+              </h2>
+            }
+            subtitle="Direct industry internships, software engineering responsibilities, and leadership roles."
+          />
+        </div>
+        <DepthExperience items={experiences} />
       </section>
 
       <section
