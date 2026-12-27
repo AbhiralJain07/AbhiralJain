@@ -15,7 +15,15 @@ const config: Config = {
       colors: {
         background: "#fbfaf7",
         foreground: "#121212",
-        muted: "#787773",
+        muted: {
+          DEFAULT: "#f3f1ec",
+          foreground: "#787773",
+        },
+        primary: {
+          DEFAULT: "#141414",
+          foreground: "#fbfaf7",
+        },
+        border: "#e6e4de",
         accent: "#141414",
         cardBg: "#fdfdfc",
         surfaceMuted: "#f3f1ec",
