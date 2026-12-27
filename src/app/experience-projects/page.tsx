@@ -2,20 +2,16 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import Magnetic from "@/components/Magnetic";
+import { ArrowRight } from "lucide-react";
 import SectionHeader from "@/components/SectionHeader";
 import MetricsGrid from "@/components/MetricsGrid";
 import CategoryFilter from "@/components/CategoryFilter";
 import ExperienceCard from "@/components/ExperienceCard";
 import ProjectCard from "@/components/ProjectCard";
+import CardsRotateSlider from "@/components/ui/cards-rotate-slider";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  getProjects,
-  getExperiences,
-  Project,
-  Experience,
-} from "@/lib/data";
+import { getProjects, getExperiences, Project, Experience } from "@/lib/data";
 import { PROJECT_CATEGORIES } from "@/lib/constants";
 
 if (typeof window !== "undefined") {
@@ -28,8 +24,6 @@ export default function ExperienceProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
   const headerRef = useRef<HTMLDivElement>(null);
-  const expRef = useRef<HTMLDivElement>(null);
-  const projRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -42,50 +36,15 @@ export default function ExperienceProjectsPage() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Header entrance
       gsap.fromTo(
         ".page-header-anim",
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.1 }
-      );
-
-      // Experience timeline cards
-      gsap.fromTo(
-        ".exp-timeline-card",
-        { opacity: 0, y: 35 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          stagger: 0.12,
-          scrollTrigger: {
-            trigger: expRef.current,
-            start: "top 80%",
-          },
-        }
-      );
-
-      // Project cards
-      gsap.fromTo(
-        ".project-card-anim",
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          stagger: 0.12,
-          scrollTrigger: {
-            trigger: projRef.current,
-            start: "top 80%",
-          },
-        }
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 }
       );
     });
 
     return () => ctx.revert();
-  }, [experiences, projects, selectedCategory]);
+  }, []);
 
   const filteredProjects =
     selectedCategory === "All"
@@ -99,35 +58,29 @@ export default function ExperienceProjectsPage() {
         );
 
   return (
-    <main className="min-h-screen bg-[#0b0b0c] text-[#f5f5f7] pt-28 md:pt-36 pb-24 selection:bg-accent selection:text-black">
-      {/* Background ambient lighting */}
-      <div className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-accent/5 rounded-full blur-[160px] -z-10" />
-
-      {/* --- PAGE HEADER --- */}
-      <section ref={headerRef} className="max-w-7xl mx-auto px-6 md:px-12 mb-20">
+    <main className="min-h-screen bg-[#fbfaf7] text-[#121212] pt-32 md:pt-40 pb-24">
+      <section ref={headerRef} className="max-w-[1272px] mx-auto px-6 md:px-14 mb-20">
         <SectionHeader
           className="page-header-anim"
-          badge="01 / Professional Journey & Works"
+          badge="01 / Journey & Works"
           title={
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-display font-extrabold uppercase leading-[1.05] tracking-tight">
-              Experience & <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-cyan-200 to-white">
-                Featured Projects.
-              </span>
+            <h1 className="text-5xl sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
+              Experience &amp;{" "}
+              <span className="italic font-normal block">featured projects.</span>
             </h1>
           }
-          subtitle="A comprehensive showcase of my roles at EvolVIT, WeWin, and DataTrack, combined with production-grade engineering applications built with sub-200ms inference and full-stack rigor."
+          subtitle="A comprehensive look at my roles at EvolVIT, WeWin, and DataTrack, paired with production-grade systems built with sub-200ms inference and full-stack rigor."
           actions={
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href="#experience-section"
-                className="px-5 py-2.5 rounded-full border border-borderDark hover:border-accent bg-[#121214]/60 text-zinc-300 hover:text-white text-xs font-mono uppercase tracking-wider transition-all duration-300"
+                className="px-5 py-2.5 rounded-full border border-[#e4e2dc] hover:bg-[#f3f1ec] bg-white text-[#141414] text-[13px] font-medium transition-colors"
               >
                 ↓ Experience
               </a>
               <a
                 href="#projects-section"
-                className="px-5 py-2.5 rounded-full bg-accent/10 border border-accent/40 text-accent hover:bg-accent hover:text-black text-xs font-mono uppercase tracking-wider font-semibold transition-all duration-300"
+                className="px-5 py-2.5 rounded-full bg-[#141414] hover:bg-[#262626] text-white text-[13px] font-medium transition-colors"
               >
                 ↓ Projects
               </a>
@@ -135,91 +88,98 @@ export default function ExperienceProjectsPage() {
           }
         />
 
-        {/* Executive Metrics Strip */}
-        <div className="mt-16 page-header-anim">
+        <div className="mt-14 page-header-anim">
           <MetricsGrid />
         </div>
       </section>
 
-      {/* --- SECTION 1: EXPERIENCE SECTION --- */}
       <section
         id="experience-section"
-        ref={expRef}
-        className="max-w-7xl mx-auto px-6 md:px-12 py-16 border-t border-borderDark"
+        className="w-full border-t border-[#e8e6e0] bg-[#fbfaf7]"
       >
-        <SectionHeader
-          className="mb-16"
-          badge="Career & Leadership"
-          title="Work Experience."
-          subtitle="Direct industry internships, software engineering responsibilities, and leadership roles in student tech communities."
-        />
-
-        {/* Experience Timeline Cards */}
-        <div className="space-y-8">
-          {experiences.map((exp, idx) => (
+        <CardsRotateSlider
+          resetKey={`exp-page-${experiences.length}`}
+          footerLabel="Scroll to rotate experience"
+          cardClassName="w-[310px] sm:w-[340px] md:w-[365px]"
+          trackPaddingClassName="pl-[calc(50vw-182px)] pr-[calc(50vw-182px)] max-md:pl-[calc(50vw-170px)] max-md:pr-[calc(50vw-170px)] max-sm:pl-[calc(50vw-155px)] max-sm:pr-[calc(50vw-155px)]"
+          rotationAmount={0.9}
+          verticalDrift={0.85}
+          perspective={1200}
+          header={
+            <SectionHeader
+              badge="Career & Leadership"
+              title={
+                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                  Work <span className="italic font-normal">experience.</span>
+                </h2>
+              }
+              subtitle="Direct industry internships, software engineering responsibilities, and leadership roles."
+            />
+          }
+          items={experiences.map((exp, idx) => (
             <ExperienceCard
               key={exp.id}
               experience={exp}
               index={idx}
               totalCount={experiences.length}
-              className="exp-timeline-card"
+              compact
             />
           ))}
-        </div>
+        />
       </section>
 
-      {/* --- SECTION 2: PROJECTS SECTION --- */}
       <section
         id="projects-section"
-        ref={projRef}
-        className="max-w-7xl mx-auto px-6 md:px-12 py-20 border-t border-borderDark"
+        className="w-full border-t border-[#e8e6e0] bg-[#fbfaf7]"
       >
-        <SectionHeader
-          className="mb-12"
-          badge="Production Implementations"
-          title="Featured Projects."
-          actions={
-            <CategoryFilter
-              categories={PROJECT_CATEGORIES as unknown as string[]}
-              selected={selectedCategory}
-              onSelect={setSelectedCategory}
+        <CardsRotateSlider
+          resetKey={`proj-page-${selectedCategory}-${filteredProjects.length}`}
+          footerLabel="Scroll to rotate projects"
+          cardClassName="w-[300px] sm:w-[330px] md:w-[355px]"
+          trackPaddingClassName="pl-[calc(50vw-178px)] pr-[calc(50vw-178px)] max-md:pl-[calc(50vw-165px)] max-md:pr-[calc(50vw-165px)] max-sm:pl-[calc(50vw-150px)] max-sm:pr-[calc(50vw-150px)]"
+          rotationAmount={0.9}
+          verticalDrift={0.9}
+          perspective={1200}
+          header={
+            <SectionHeader
+              badge="Production Implementations"
+              title={
+                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                  Featured <span className="italic font-normal">projects.</span>
+                </h2>
+              }
+              actions={
+                <CategoryFilter
+                  categories={PROJECT_CATEGORIES as unknown as string[]}
+                  selected={selectedCategory}
+                  onSelect={setSelectedCategory}
+                />
+              }
             />
           }
-        />
-
-        {/* Project Grid Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {filteredProjects.map((proj) => (
-            <ProjectCard
-              key={proj.id}
-              project={proj}
-              className="project-card-anim"
-            />
+          items={filteredProjects.map((proj) => (
+            <ProjectCard key={proj.id} project={proj} compact />
           ))}
-        </div>
+        />
       </section>
 
-      {/* --- BOTTOM CTA --- */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 pt-16 border-t border-borderDark flex flex-col sm:flex-row items-center justify-between gap-6">
+      <section className="max-w-[1272px] mx-auto px-6 md:px-14 pt-14 border-t border-[#e8e6e0] flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1 text-center sm:text-left">
-          <div className="text-sm font-display font-semibold text-[#f5f5f7]">
-            Want to see the tech stack or inspect my resume?
+          <div className="text-2xl font-display font-medium text-[#121212]">
+            Want to inspect the tech stack &amp; resume?
           </div>
-          <p className="text-xs text-zinc-400 font-mono">
-            Explore the categorized technologies and download the official PDF.
+          <p className="text-sm text-[#787773]">
+            Explore categorized technologies and download the official PDF.
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <Magnetic strength={0.3} range={50}>
-            <Link
-              href="/tech-stack-resume"
-              className="px-6 py-3 rounded-full bg-accent text-black font-bold text-xs uppercase tracking-widest hover:bg-[#00c5dd] transition-all"
-            >
-              Tech Stack & Resume →
-            </Link>
-          </Magnetic>
-        </div>
+        <Link
+          href="/tech-stack-resume"
+          className="px-6 py-3 rounded-full bg-[#141414] hover:bg-[#262626] text-white font-medium text-sm transition-colors inline-flex items-center gap-2"
+        >
+          <span>Tech Stack &amp; Resume</span>
+          <ArrowRight size={14} />
+        </Link>
       </section>
     </main>
   );

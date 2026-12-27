@@ -2,193 +2,246 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight, Terminal as TerminalIcon } from "lucide-react";
-import Magnetic from "@/components/Magnetic";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 
 interface NavItem {
   label: string;
   href: string;
-  badge?: string;
+  sectionId: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Experience & Projects", href: "/experience-projects" },
-  { label: "Tech Stack & Resume", href: "/tech-stack-resume" },
-  { label: "Get in Touch", href: "/get-in-touch" },
+  { label: "Home", href: "/#top", sectionId: "top" },
+  { label: "About", href: "/#about", sectionId: "about" },
+  { label: "Experience", href: "/#experience", sectionId: "experience" },
+  { label: "Projects", href: "/#projects", sectionId: "projects" },
+  { label: "Skills", href: "/#skills", sectionId: "skills" },
+  { label: "Contact", href: "/#contact", sectionId: "contact" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [activeSection, setActiveSection] = useState("top");
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const isHome = pathname === "/";
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
+      setPastHero(window.scrollY > Math.max(420, window.innerHeight * 0.72));
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
-  // Close mobile drawer on route change
+  useEffect(() => {
+    if (!isHome) return;
+    const ids = NAV_ITEMS.map((item) => item.sectionId);
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-35% 0px -45% 0px",
+        threshold: [0.05, 0.25, 0.5],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome]);
+
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    return pathname.startsWith(href);
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
+    if (!isHome) return;
+    const target = document.getElementById(item.sectionId);
+    if (!target) return;
+    e.preventDefault();
+    setMenuOpen(false);
+    setActiveSection(item.sectionId);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", `#${item.sectionId}`);
   };
+
+  const isActive = (item: NavItem) => {
+    if (isHome) return activeSection === item.sectionId;
+    if (item.sectionId === "projects" && pathname.startsWith("/projects/")) return true;
+    return false;
+  };
+
+  const hideOnHomeTop = isHome && !pastHero;
 
   return (
     <>
       <header
         className={`fixed z-50 transition-all duration-500 ease-out flex items-center justify-between ${
-          scrolled
-            ? "top-4 left-1/2 -translate-x-1/2 w-[94%] max-w-[1080px] bg-[#0c0c0e]/90 border border-borderDark backdrop-blur-md px-6 py-2.5 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.65)]"
-            : "top-0 left-0 w-full px-6 py-6 md:px-12 md:py-8 bg-transparent"
-        }`}
+          scrolled || isHome
+            ? "top-4 left-1/2 -translate-x-1/2 w-[94%] max-w-[1272px] bg-[#fbfaf7]/90 border border-[#ebe9e4] backdrop-blur-md px-5 py-2 rounded-full shadow-[0_8px_28px_-14px_rgba(40,35,25,0.18)]"
+            : "top-0 left-0 w-full px-6 py-6 md:px-14 md:py-6 bg-transparent"
+        } ${hideOnHomeTop ? "opacity-0 -translate-y-4 pointer-events-none" : "opacity-100 translate-y-0"}`}
       >
-        {/* Brand Logo */}
+        {/* Brand Wordmark matching OrbitHero */}
         <Link
-          href="/"
-          className="group flex items-center space-x-2.5 transition-all duration-300"
+          href={isHome ? "/#top" : "/"}
+          onClick={(e) => {
+            if (isHome) {
+              const top = document.getElementById("top");
+              if (top) {
+                e.preventDefault();
+                setActiveSection("top");
+                top.scrollIntoView({ behavior: "smooth", block: "start" });
+                window.history.replaceState(null, "", "#top");
+              }
+            }
+          }}
+          className="font-sans text-[22px] font-semibold tracking-[-0.035em] leading-7 text-[#111] hover:opacity-80 transition-opacity"
           aria-label="Abhiral Jain - Home"
         >
-          <div className="relative h-8 sm:h-9 md:h-10 w-auto aspect-[539/333] transition-transform duration-300 group-hover:scale-105">
-            <Image
-              src="/logo-white.png"
-              alt="Abhiral Jain Logo"
-              width={140}
-              height={86}
-              priority
-              className="h-full w-auto object-contain brightness-100 group-hover:brightness-110 filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] group-hover:drop-shadow-[0_0_12px_rgba(0,229,255,0.35)] transition-all duration-300"
-            />
-          </div>
+          Abhiral
+          <sup className="text-[10px] font-medium align-top relative -top-[1px] ml-[1px]">°</sup>
         </Link>
 
-        {/* Desktop Navigation - 3 Main Sections */}
-        <nav className="hidden md:flex items-center space-x-2 lg:space-x-4 text-xs tracking-widest uppercase font-medium">
+        {/* Centered Pill Nav matching OrbitHero */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:inline-flex items-center h-[38px] rounded-[19px] bg-[#fbfaf7] shadow-[inset_0_0_0_1px_#ebe9e4,0_1px_2px_rgba(0,0,0,0.03)] px-1 gap-0.5"
+        >
           {NAV_ITEMS.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <Magnetic key={item.href} strength={0.2} range={60}>
-                <Link
-                  href={item.href}
-                  className={`relative px-4 py-2 rounded-full transition-all duration-300 flex items-center space-x-2 ${
-                    active
-                      ? "text-accent bg-accent/10 border border-accent/30 font-semibold shadow-[0_0_15px_rgba(0,229,255,0.15)]"
-                      : "text-zinc-400 hover:text-[#f5f5f7] hover:bg-white/[0.04]"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {active && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                  )}
-                </Link>
-              </Magnetic>
-            );
-          })}
-
-          {/* Quick CLI console launcher */}
-          <Magnetic strength={0.2} range={50}>
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent("toggle-terminal"))}
-              className="ml-2 px-3 py-1.5 rounded-full border border-borderDark hover:border-accent/60 text-zinc-400 hover:text-accent bg-[#121214]/60 transition-all duration-300 text-[11px] tracking-wider uppercase font-mono flex items-center gap-1.5"
-              title="Open Terminal CLI (press `)"
-            >
-              <TerminalIcon size={12} />
-              <span>CLI</span>
-            </button>
-          </Magnetic>
-        </nav>
-
-        {/* Mobile Nav Button */}
-        <div className="md:hidden flex items-center space-x-2.5">
-          <a
-            href="/Abhiral_Jain_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] px-3 py-1.5 border border-accent/60 rounded-full text-accent flex items-center gap-1 font-semibold uppercase tracking-wider bg-accent/5"
-          >
-            <span>CV</span>
-            <ArrowUpRight size={11} />
-          </a>
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent("toggle-terminal"))}
-            className="text-[11px] px-2.5 py-1.5 border border-[#f5f5f7]/20 rounded-full text-[#f5f5f7] font-mono"
-            aria-label="Toggle terminal"
-          >
-            CLI
-          </button>
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="text-[#f5f5f7] p-2 rounded-lg bg-[#121214] border border-borderDark hover:border-accent transition-colors"
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </header>
-
-      {/* Mobile Drawer Overlay */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-40 bg-[#0b0b0c]/98 backdrop-blur-xl flex flex-col justify-center px-8 space-y-6 animate-fade-in md:hidden border-b border-borderDark">
-          <div className="text-[10px] font-mono text-accent uppercase tracking-widest mb-2">
-            Navigation Menu
-          </div>
-
-          <Link
-            href="/"
-            onClick={() => setMenuOpen(false)}
-            className={`text-2xl sm:text-3xl font-display font-bold text-left transition-colors flex items-center justify-between ${
-              pathname === "/" ? "text-accent" : "text-[#f5f5f7] hover:text-accent"
-            }`}
-          >
-            <span>00. Home</span>
-            {pathname === "/" && <span className="text-xs font-mono text-accent">[Active]</span>}
-          </Link>
-
-          {NAV_ITEMS.map((item, idx) => {
-            const active = isActive(item.href);
+            const active = isActive(item);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={`text-2xl sm:text-3xl font-display font-bold text-left transition-colors flex items-center justify-between ${
-                  active ? "text-accent" : "text-[#f5f5f7] hover:text-accent"
+                onClick={(e) => handleNavClick(e, item)}
+                className={`h-[30px] px-3.5 rounded-[15px] inline-flex items-center justify-center text-[13.2px] font-medium tracking-[-0.01em] whitespace-nowrap transition-all duration-200 ${
+                  active
+                    ? "bg-white text-[#111] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_10px_-4px_rgba(0,0,0,0.08)]"
+                    : "text-[#1b1b1b]/80 hover:text-[#111] hover:bg-[#f1efea]"
                 }`}
               >
-                <span>0{idx + 1}. {item.label}</span>
-                {active && <span className="text-xs font-mono text-accent">[Active]</span>}
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Resume CTA matching OrbitHero */}
+        <div className="hidden md:flex items-center gap-2">
+          <a
+            href="/Abhiral_Jain_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            download="Abhiral_Jain_Resume.pdf"
+            className="h-[38px] px-5 rounded-[19px] bg-[#151515] hover:bg-[#262626] text-white inline-flex items-center justify-center gap-1.5 text-[13.5px] font-medium tracking-[-0.01em] transition-colors group"
+          >
+            <span>Resume</span>
+            <ArrowUpRight
+              size={13}
+              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </a>
+        </div>
+
+        {/* Mobile Controls */}
+        <div className="md:hidden flex items-center gap-2">
+          <a
+            href="/Abhiral_Jain_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            download="Abhiral_Jain_Resume.pdf"
+            className="text-xs px-3.5 py-1.5 rounded-full bg-[#151515] text-white flex items-center gap-1 font-medium"
+          >
+            <span>Resume</span>
+            <ArrowUpRight size={11} />
+          </a>
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="text-[#141414] p-2 rounded-full bg-white border border-[#e6e4de] hover:bg-[#f3f1ec] transition-colors"
+            aria-label="Toggle menu"
+          >
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Drawer */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 bg-[#fbfaf7]/98 backdrop-blur-xl flex flex-col justify-center px-8 space-y-6 md:hidden border-b border-[#e6e4de]">
+          <div className="text-[11px] font-medium text-[#787773] uppercase tracking-[0.16em] mb-1">
+            Navigation
+          </div>
+
+          {NAV_ITEMS.map((item, idx) => {
+            const active = isActive(item);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  if (isHome) {
+                    handleNavClick(e, item);
+                  } else {
+                    setMenuOpen(false);
+                  }
+                }}
+                className={`text-3xl font-display transition-colors flex items-center justify-between ${
+                  active ? "text-[#141414] italic" : "text-[#141414]/65 hover:text-[#141414]"
+                }`}
+              >
+                <span>
+                  <span className="font-sans text-xs text-[#787773] mr-3 align-middle">
+                    0{idx + 1}
+                  </span>
+                  {item.label}
+                </span>
+                {active && <span className="text-xs font-sans text-[#787773]">Current</span>}
               </Link>
             );
           })}
 
-          <div className="pt-6 border-t border-borderDark/80 flex flex-col space-y-3">
+          <div className="pt-6 border-t border-[#e6e4de] flex flex-col space-y-3">
             <a
               href="/Abhiral_Jain_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
+              download="Abhiral_Jain_Resume.pdf"
               onClick={() => setMenuOpen(false)}
-              className="text-base font-display text-accent hover:text-white flex items-center justify-between py-2"
+              className="text-base font-medium text-[#141414] flex items-center justify-between py-2"
             >
-              <span>Download Official Resume (PDF)</span>
+              <span>Download Resume (PDF)</span>
               <ArrowUpRight size={18} />
             </a>
-
             <button
               onClick={() => {
                 setMenuOpen(false);
                 window.dispatchEvent(new CustomEvent("toggle-terminal"));
               }}
-              className="text-base font-display text-left text-zinc-400 hover:text-accent flex items-center justify-between py-2 font-mono"
+              className="text-sm text-left text-[#787773] hover:text-[#141414] flex items-center justify-between py-2"
             >
-              <span>Launch Terminal CLI (Console)</span>
-              <span className="text-xs border border-zinc-700 px-2 py-0.5 rounded">` key</span>
+              <span>Open Terminal CLI</span>
+              <span className="text-xs border border-[#e6e4de] bg-white px-2 py-0.5 rounded">` key</span>
             </button>
           </div>
         </div>

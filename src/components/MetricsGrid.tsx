@@ -10,30 +10,10 @@ export interface MetricItem {
 }
 
 export const DEFAULT_METRICS: MetricItem[] = [
-  {
-    id: "peers",
-    icon: Users,
-    value: "50+",
-    label: "Peers Mentored / Placed",
-  },
-  {
-    id: "club",
-    icon: Award,
-    value: "100th",
-    label: "Official University Club",
-  },
-  {
-    id: "latency",
-    icon: Cpu,
-    value: "<200ms",
-    label: "ML Inference Latency",
-  },
-  {
-    id: "reliability",
-    icon: ShieldCheck,
-    value: "99.9%",
-    label: "DPDP / Reliability Standard",
-  },
+  { id: "peers", icon: Users, value: "50+", label: "Peers Mentored / Placed" },
+  { id: "club", icon: Award, value: "100th", label: "Official University Club" },
+  { id: "latency", icon: Cpu, value: "<200ms", label: "ML Inference Latency" },
+  { id: "reliability", icon: ShieldCheck, value: "99.9%", label: "DPDP / Reliability Standard" },
 ];
 
 interface MetricsGridProps {
@@ -57,16 +37,13 @@ export default function MetricsGrid({
           return (
             <div
               key={item.id || idx}
-              className={cn(
-                "p-3.5 rounded-xl border border-borderDark bg-[#121214]/60 backdrop-blur-sm",
-                cardClassName
-              )}
+              className={cn("editorial-card p-4 rounded-2xl", cardClassName)}
             >
-              {Icon && <Icon className="text-accent mb-1" size={16} />}
-              <div className="text-xl font-display font-bold text-[#f5f5f7]">
+              {Icon && <Icon className="text-[#141414] mb-2" size={16} />}
+              <div className="text-2xl font-display font-medium tracking-[-0.03em] text-[#121212]">
                 {item.value}
               </div>
-              <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+              <div className="text-[11px] text-[#787773] leading-snug mt-0.5">
                 {item.label}
               </div>
             </div>
@@ -77,30 +54,26 @@ export default function MetricsGrid({
   }
 
   return (
-    <div
-      className={cn(
-        "grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6",
-        className
-      )}
-    >
+    <div className={cn("grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5", className)}>
       {metrics.map((item, idx) => {
         const Icon = item.icon;
         return (
           <div
             key={item.id || idx}
             className={cn(
-              "p-6 rounded-2xl border border-borderDark bg-[#121214]/70 backdrop-blur-md relative overflow-hidden group hover:border-accent transition-all duration-300",
+              "editorial-card p-6 rounded-[22px] hover:-translate-y-0.5 transition-transform duration-300",
               cardClassName
             )}
           >
-            <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-bl-full pointer-events-none group-hover:bg-accent/10 transition-colors" />
-            {Icon && <Icon className="text-accent mb-3" size={22} />}
-            <div className="text-3xl md:text-4xl font-display font-extrabold text-[#f5f5f7] mb-1">
+            {Icon && (
+              <div className="w-9 h-9 rounded-xl bg-[#f3f1ec] border border-[#e6e4de] flex items-center justify-center text-[#141414] mb-4">
+                <Icon size={18} />
+              </div>
+            )}
+            <div className="text-4xl font-display font-medium tracking-[-0.035em] text-[#121212] mb-1">
               {item.value}
             </div>
-            <div className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">
-              {item.label}
-            </div>
+            <div className="text-xs text-[#787773]">{item.label}</div>
           </div>
         );
       })}

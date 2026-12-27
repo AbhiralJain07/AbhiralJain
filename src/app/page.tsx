@@ -1,32 +1,45 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
-  Briefcase,
-  Layers,
-  Send,
-  Sparkles,
-  ArrowRight,
-  ExternalLink,
-  Download,
-  Terminal as TerminalIcon,
+  ArrowUpRight,
+  Check,
   CheckCircle2,
+  Clock,
+  Copy,
+  Download,
+  ExternalLink,
+  FileText,
+  Mail,
+  MapPin,
+  MessageSquare,
+  RefreshCw,
+  Send,
+  ShieldCheck,
 } from "lucide-react";
-import { Github } from "@/components/Icons";
-import dynamic from "next/dynamic";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Github, Linkedin } from "@/components/Icons";
+import { OrbitHero } from "@/components/ui/orbit-cards-hero";
+import CardsRotateSlider from "@/components/ui/cards-rotate-slider";
+import LogoCloudMarquee from "@/components/ui/logo-cloud-marquee";
+import { Tilt3DCard } from "@/components/ui/tech-orbit-3d";
+import ParticlePortraitScroll from "@/components/ParticlePortraitScroll";
 import InteractivePhotoCard from "@/components/InteractivePhotoCard";
 import SectionHeader from "@/components/SectionHeader";
 import MetricsGrid from "@/components/MetricsGrid";
-import PortalCard from "@/components/PortalCard";
-import Magnetic from "@/components/Magnetic";
-import { getProfile, getProjects, Profile, Project } from "@/lib/data";
-import { getProjectImage } from "@/lib/utils";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-const Centrepiece = dynamic(() => import("@/components/Centrepiece"), { ssr: false });
+import ExperienceCard from "@/components/ExperienceCard";
+import CategoryFilter from "@/components/CategoryFilter";
+import ProjectCard from "@/components/ProjectCard";
+import {
+  getExperiences,
+  getProfile,
+  getProjects,
+  Experience,
+  Profile,
+  Project,
+} from "@/lib/data";
+import { PROJECT_CATEGORIES } from "@/lib/constants";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -37,484 +50,698 @@ export default function Home() {
     bio_text: "",
     availability_status: true,
   });
+  const [experiences, setExperiences] = useState<Experience[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
-  const heroRef = useRef<HTMLDivElement>(null);
-  const scrollCueRef = useRef<HTMLDivElement>(null);
-  const portalSectionRef = useRef<HTMLDivElement>(null);
-  const featuredSectionRef = useRef<HTMLDivElement>(null);
+  // Contact section state
+  const [copied, setCopied] = useState(false);
+  const [currentTime, setCurrentTime] = useState("");
+  const [senderName, setSenderName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "success">("idle");
+
+  const pageRef = useRef<HTMLElement>(null);
+  const aboutRef = useRef<HTMLElement>(null);
+  const resumeRef = useRef<HTMLElement>(null);
+  const contactRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setProfile(getProfile());
+    setExperiences(getExperiences());
     setProjects(getProjects());
   }, []);
 
   useEffect(() => {
-    const gsapContext = gsap.context(() => {
-      const tl = gsap.timeline();
-
-      tl.fromTo(
-        ".reveal-line",
-        { y: "120%", skewY: 8 },
-        { y: "0%", skewY: 0, duration: 1.1, ease: "power4.out", stagger: 0.1 }
-      ).fromTo(
-        ".reveal-fade",
-        { opacity: 0, y: 15 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.05 },
-        "-=0.6"
+    const updateTime = () => {
+      const now = new Date();
+      setCurrentTime(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        }).format(now)
       );
-
-      if (scrollCueRef.current) {
-        gsap.to(scrollCueRef.current, {
-          opacity: 0,
-          y: 20,
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "top top",
-            end: "bottom 80%",
-            scrub: true,
-          },
-        });
-      }
-
-      gsap.fromTo(
-        ".portal-card",
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          stagger: 0.15,
-          scrollTrigger: {
-            trigger: portalSectionRef.current,
-            start: "top 75%",
-          },
-        }
-      );
-    });
-
-    return () => gsapContext.revert();
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      // Gentle entrance animations below the sticky portrait runway
+      gsap.from(".about-reveal", {
+        opacity: 0,
+        y: 26,
+        duration: 0.75,
+        ease: "power3.out",
+        stagger: 0.1,
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: aboutRef.current,
+          start: "top 86%",
+          once: true,
+        },
+      });
+
+      gsap.from(".resume-card-anim", {
+        opacity: 0,
+        y: 28,
+        duration: 0.75,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: resumeRef.current,
+          start: "top 86%",
+          once: true,
+        },
+      });
+
+      gsap.from(".contact-card", {
+        opacity: 0,
+        y: 26,
+        duration: 0.65,
+        ease: "power3.out",
+        stagger: 0.1,
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: contactRef.current,
+          start: "top 86%",
+          once: true,
+        },
+      });
+
+      // Subtle scroll-linked parallax on the biography portrait card
+      gsap.to(".about-parallax", {
+        y: -26,
+        ease: "none",
+        scrollTrigger: {
+          trigger: aboutRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }, pageRef);
+
+    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+    return () => {
+      window.clearTimeout(timer);
+      ctx.revert();
+    };
+  }, [experiences.length]);
+
+  const filteredProjects =
+    selectedCategory === "All"
+      ? projects
+      : projects.filter(
+          (p) =>
+            p.category === selectedCategory ||
+            p.technologies?.some((t) =>
+              t.toLowerCase().includes(selectedCategory.toLowerCase())
+            )
+        );
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText("jainabhiral7@gmail.com");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const recipient = "jainabhiral7@gmail.com";
+    const sub = subject.trim() || `Inquiry from ${senderName || "Portfolio"}`;
+    const bodyContent = `${message.trim()}\n\n—\nFrom: ${senderName.trim()}\nEmail: ${senderEmail.trim()}\nSent via Portfolio Contact Form`;
+    navigator.clipboard.writeText(bodyContent);
+    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(bodyContent)}`;
+    setStatus("success");
+  };
+
   return (
-    <main className="relative min-h-screen bg-[#0b0b0c] text-[#f5f5f7] selection:bg-accent selection:text-black">
-      {/* Background ambient lighting */}
-      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-accent/5 rounded-full blur-[140px] -z-10" />
+    <main
+      ref={pageRef}
+      className="relative min-h-screen bg-[#fbfaf7] text-[#121212] selection:bg-[#141414] selection:text-[#fbfaf7]"
+    >
+      {/* --- SECTION 1: ORBIT CARDS HERO --- */}
+      <div id="top" data-pose className="w-full relative z-10 scroll-mt-0">
+        <OrbitHero
+          brand="Abhiral"
+          navItems={[
+            { label: "Home", href: "#top", active: true },
+            { label: "About", href: "#about" },
+            { label: "Experience", href: "#experience" },
+            { label: "Projects", href: "#projects" },
+            { label: "Skills", href: "#skills" },
+            { label: "Contact", href: "#contact" },
+          ]}
+          topCtaLabel="Resume"
+          topCtaHref="/Abhiral_Jain_Resume.pdf"
+          titleLine1="Abhiral Jain"
+          titleLine2="ML Engineer & Full-Stack Developer"
+          subtitle={
+            "AI/ML Engineer & Full-Stack Developer building sub-200ms ML inference,\ndecoupled microservices, and high-performance interfaces."
+          }
+          primaryCta="View my work"
+          primaryCtaHref="#projects"
+          secondaryCta="Resume PDF"
+          secondaryCtaHref="/Abhiral_Jain_Resume.pdf"
+          portraitSrc="/projects/abhiral-orbit-cutout.png"
+          portraitAlt="Abhiral Jain"
+          badgeText="AI/ML ENGINEER • FULL-STACK DEV —"
+          leftCardTitle={"Sub-200ms\nML inference."}
+          leftCardBody={"Production models,\nreal-time APIs."}
+          rightCardTitle={"EvolVIT\nLead Researcher."}
+          rightCardBody={"Mentoring devs &\nshipping at scale."}
+          bottomLeftText={
+            profile.availability_status
+              ? "Available for select\nengineering roles."
+              : "Currently focused\nin build mode."
+          }
+          bottomRightText={"Clean code.\nReal scale."}
+          ringSeconds={46}
+        />
+      </div>
 
-      <Centrepiece />
+      {/* --- SECTION 2: SCROLL-DRIVEN PARALLAX PARTICLE PORTRAIT --- */}
+      <ParticlePortraitScroll />
 
-      {/* --- SECTION 1: HERO / INTRO CONTENT --- */}
-      <section
-        ref={heroRef}
-        data-pose
-        className="min-h-[90vh] w-full flex flex-col justify-between pt-28 sm:pt-32 pb-12 px-6 md:px-12 max-w-7xl mx-auto relative z-10"
-      >
-        {/* Top Status Bar: Availability Badge + Terminal Hint */}
-        <div className="reveal-fade flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div className="flex items-center space-x-3">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                profile.availability_status
-                  ? "bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"
-                  : "bg-zinc-500"
-              }`}
-            />
-            <span className="text-[10px] tracking-widest font-bold text-zinc-400 uppercase font-mono">
-              {profile.availability_status
-                ? "Available for select engineering & research roles"
-                : "Unavailable / In Build Mode"}
-            </span>
-          </div>
-
-          {/* Interactive terminal hint */}
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent("toggle-terminal"))}
-            className="flex items-center space-x-2 text-[10px] font-mono text-zinc-400 hover:text-accent uppercase tracking-widest border border-borderDark/80 hover:border-accent/40 px-3 py-1 rounded-full bg-[#121214]/60 transition-all cursor-pointer"
-            title="Click or press backtick (`) to open AJ_OS terminal"
-          >
-            <TerminalIcon size={11} className="text-accent" />
-            <span>Press <kbd className="px-1 py-0.2 rounded bg-black border border-borderDark text-accent font-bold">`</kbd> for Terminal</span>
-          </button>
-        </div>
-
-        {/* Hero 2-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center my-auto py-4">
-          {/* Left Column: Identity, Role, Value Prop, CTAs & Specs */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left space-y-6">
-            {/* Standardized Professional Identity Badge */}
-            <div className="reveal-fade inline-flex items-center space-x-2.5 px-4 py-1.5 rounded-full border border-accent/30 bg-accent/5 backdrop-blur-sm shadow-[0_0_15px_rgba(0,229,255,0.08)]">
-              <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-              <span className="text-accent font-mono text-xs font-semibold uppercase tracking-wider">
-                AI/ML Engineer &amp; Full-Stack Developer
-              </span>
-            </div>
-
-            {/* Main Name Heading */}
-            <div className="reveal-fade space-y-1">
-              <h1 className="text-5xl sm:text-6xl md:text-7xl xl:text-[5.25rem] font-display font-extrabold uppercase tracking-tight leading-[0.92]">
-                <span className="text-[#f5f5f7]">ABHIRAL</span>{" "}
-                <span className="text-accent drop-shadow-[0_0_30px_rgba(0,229,255,0.45)]">
-                  JAIN
-                </span>
-              </h1>
-            </div>
-
-            {/* Value Proposition */}
-            <p className="reveal-fade text-base sm:text-lg md:text-xl text-zinc-300 font-light leading-relaxed max-w-xl">
-              I build intelligent production systems at the intersection of machine learning, decoupled backend microservices, and high-performance user interfaces.
-            </p>
-
-            {/* Hero CTAs */}
-            <div className="reveal-fade flex flex-wrap items-center gap-4 pt-1">
-              <Magnetic strength={0.3} range={70}>
-                <Link
-                  href="/experience-projects"
-                  className="group inline-flex items-center space-x-2.5 px-7 py-4 rounded-full bg-accent text-black font-bold text-xs uppercase tracking-widest hover:bg-[#00c5dd] hover:shadow-[0_0_25px_rgba(0,229,255,0.45)] transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer"
-                >
-                  <span>VIEW MY WORK</span>
-                  <span className="text-sm font-bold transition-transform duration-300 group-hover:translate-x-1">
-                    →
-                  </span>
-                </Link>
-              </Magnetic>
-
-              <Magnetic strength={0.3} range={70}>
-                <a
-                  href="/Abhiral_Jain_Resume.pdf"
-                  download="Abhiral_Jain_Resume.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center space-x-2.5 px-7 py-4 rounded-full border border-borderDark hover:border-accent bg-[#121214]/80 hover:bg-[#151518] text-zinc-200 hover:text-white text-xs uppercase tracking-widest transition-all duration-300 transform hover:-translate-y-0.5 cursor-pointer"
-                >
-                  <Download size={14} />
-                  <span>DOWNLOAD RESUME</span>
-                </a>
-              </Magnetic>
-            </div>
-
-            {/* Tech Spec Telemetry Bar */}
-            <div className="reveal-fade pt-4 border-t border-borderDark/60 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-zinc-400">
-              <div className="flex items-center space-x-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                <span className="text-[#f5f5f7] font-semibold">&lt; 200ms</span>
-                <span>ML Inference</span>
-              </div>
-              <div className="hidden sm:block text-zinc-600">•</div>
-              <div className="flex items-center space-x-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                <span className="text-[#f5f5f7] font-semibold">DPDP 2023</span>
-                <span>Compliant Microservices</span>
-              </div>
-              <div className="hidden sm:block text-zinc-600">•</div>
-              <div className="flex items-center space-x-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                <span className="text-[#f5f5f7] font-semibold">EvolVIT</span>
-                <span>Lead Researcher &amp; Dev Lead</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right column stays empty: the 3D centrepiece sits here */}
-          <div aria-hidden className="hidden lg:block lg:col-span-5 h-[520px]" />
-        </div>
-
-        {/* Scroll cue indicator */}
-        <div
-          ref={scrollCueRef}
-          className="flex flex-col items-center space-y-2 pointer-events-none opacity-80 pt-4"
-        >
-          <span className="text-[9px] tracking-widest uppercase text-zinc-500 font-mono">
-            Scroll to explore featured systems
-          </span>
-          <div className="h-7 w-[1px] bg-gradient-to-b from-zinc-600 to-transparent relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1/2 bg-accent animate-bounce" />
-          </div>
-        </div>
-      </section>
-
-      {/* ================= SECTION 2: FEATURED WORK DIRECTLY ON HOMEPAGE ================= */}
-      <section
-        id="featured-work"
-        ref={featuredSectionRef}
-        data-pose
-        className="w-full py-24 px-6 md:px-12 border-t border-borderDark relative z-10"
-      >
-        <div className="max-w-7xl mx-auto space-y-16">
-          {/* Header with View All Link */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <SectionHeader
-              badge="01 / Featured Systems &amp; Research"
-              title="Architected for Production."
-              subtitle="Production systems bridging machine learning, decoupled microservices, and compliance."
-            />
-            <Magnetic strength={0.2} range={50}>
-              <Link
-                href="/experience-projects"
-                className="inline-flex items-center space-x-2 text-xs font-mono font-bold uppercase tracking-widest text-accent hover:text-white transition-colors border border-accent/30 hover:border-accent px-4 py-2 rounded-full self-start md:self-auto cursor-pointer"
-              >
-                <span>All Projects ({projects.length})</span>
-                <ArrowRight size={13} />
-              </Link>
-            </Magnetic>
-          </div>
-
-          {/* 3 Featured Project Cards Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {projects.slice(0, 3).map((project, idx) => {
-              const projectImg = getProjectImage(project.image_url) || getProjectImage(project.id) || "/projects/atithi.jpg";
-              const hasLive =
-                project.project_url &&
-                project.project_url !== "#" &&
-                !project.project_url.includes("github.com");
-
-              return (
-                <div
-                  key={project.id}
-                  data-cursor="VIEW"
-                  className="group rounded-2xl bg-[#111114] border border-borderDark hover:border-accent/50 transition-all duration-500 flex flex-col overflow-hidden hover:shadow-[0_10px_40px_rgba(0,0,0,0.8)] hover:-translate-y-1 relative"
-                >
-                  {/* Subtle top indicator bar */}
-                  <div className="h-1 w-full bg-gradient-to-r from-transparent via-accent/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-                  <div className="p-7 flex flex-col flex-1 justify-between space-y-6">
-                    {/* Top Meta info */}
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase">
-                          0{idx + 1} / 03
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full border border-borderDark bg-[#16161b] text-accent font-mono text-[9px] uppercase tracking-wider">
-                          {project.category}
-                        </span>
-                      </div>
-
-                      {/* Project Image Banner */}
-                      <Link
-                        href={`/projects/${project.id}`}
-                        className="block relative w-full h-44 rounded-xl overflow-hidden bg-black/60 border border-borderDark/60 group-hover:border-accent/40 transition-colors"
-                      >
-                        <Image
-                          src={projectImg}
-                          alt={project.title}
-                          fill
-                          sizes="(max-width: 1024px) 100vw, 33vw"
-                          className="object-cover object-center group-hover:scale-105 transition-transform duration-700 opacity-80 group-hover:opacity-100"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#111114] via-transparent to-transparent opacity-80" />
-                        
-                        {/* Verified Metric Pill overlay */}
-                        {project.metrics && (
-                          <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-black/85 backdrop-blur-md border border-white/10 text-[10px] font-mono font-semibold text-emerald-400 flex items-center space-x-1.5 shadow-lg">
-                            <CheckCircle2 size={11} className="text-emerald-400" />
-                            <span>{project.metrics}</span>
-                          </div>
-                        )}
-                      </Link>
-
-                      {/* Title & Description */}
-                      <div className="space-y-2">
-                        <Link href={`/projects/${project.id}`}>
-                          <h3 className="text-xl font-display font-bold uppercase text-[#f5f5f7] group-hover:text-accent transition-colors">
-                            {project.title}
-                          </h3>
-                        </Link>
-                        <p className="text-xs text-zinc-400 font-light leading-relaxed line-clamp-3">
-                          {project.description}
-                        </p>
-                      </div>
-
-                      {/* Real Architecture Highlight */}
-                      {project.case_study?.architecture_overview && (
-                        <div className="p-3 rounded-lg bg-[#141418] border border-borderDark/70 text-[11px] font-mono text-zinc-300">
-                          <span className="text-accent font-semibold block text-[10px] uppercase mb-0.5">
-                            Key Architecture:
-                          </span>
-                          <span className="line-clamp-2 text-zinc-400">
-                            {project.case_study.architecture_overview}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Bottom Tech Tags & External Links */}
-                    <div className="space-y-4 pt-2 border-t border-borderDark/60">
-                      {/* Tech stack badges */}
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.technologies.slice(0, 4).map((tech) => (
-                          <span
-                            key={tech}
-                            className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#18181f] text-zinc-400 border border-white/5"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                        {project.technologies.length > 4 && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded text-zinc-500">
-                            +{project.technologies.length - 4}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Footer Actions */}
-                      <div className="flex items-center justify-between pt-1 text-xs font-mono">
-                        <Link
-                          href={`/projects/${project.id}`}
-                          className="inline-flex items-center space-x-1.5 text-white hover:text-accent font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                        >
-                          <span>Case Study</span>
-                          <ArrowRight size={13} />
-                        </Link>
-
-                        <div className="flex items-center space-x-3 text-zinc-400">
-                          {hasLive && (
-                            <a
-                              href={project.project_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="hover:text-accent transition-colors"
-                              title="Visit Live Application"
-                            >
-                              <ExternalLink size={14} />
-                            </a>
-                          )}
-                          {project.github_url && (
-                            <a
-                              href={project.github_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="hover:text-accent transition-colors"
-                              title="Inspect GitHub Repository"
-                            >
-                              <Github size={14} />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* --- SECTION 3: BIOGRAPHY & 3D INTERACTION --- */}
+      {/* --- SECTION 3: ABOUT / BIOGRAPHY --- */}
       <section
         id="about"
-        data-pose
-        className="w-full flex items-center py-24 px-6 md:px-12 border-t border-borderDark relative z-10"
+        ref={aboutRef}
+        className="w-full py-16 md:py-20 px-6 md:px-14 border-t border-[#e8e6e0] relative z-10 scroll-mt-20 bg-[#fbfaf7]"
       >
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* Bio text column */}
-          <div className="space-y-8 order-2 lg:order-1">
+        <div className="max-w-[1272px] mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+          <div className="space-y-8 order-2 lg:order-1 about-reveal">
             <SectionHeader
-              badge="02 / Biography"
-              title="Turning engineering theory into resilient software."
+              badge="01 / Biography"
+              title={
+                <h2 className="text-4xl sm:text-5xl md:text-[52px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                  Turning engineering theory{" "}
+                  <span className="italic font-normal">into resilient software.</span>
+                </h2>
+              }
             />
 
-            <div className="text-zinc-400 font-light text-base md:text-lg leading-relaxed space-y-6">
+            <div className="text-[#5c5b57] text-base md:text-[17px] leading-relaxed space-y-5">
               <p>
                 {profile.bio_text ||
                   "I'm an AI/ML Engineer & Full-Stack Developer who loves turning real-world problems into clean, fast, and reliable software. Whether I'm training ML models to predict risk or building full-stack platforms from scratch, I focus on practical tools that genuinely help people."}
               </p>
               <p>
-                As <span className="text-[#f5f5f7] font-semibold">Lead Researcher &amp; Development Lead</span> at EvolVIT (VIT Bhopal University), I lead student developer teams in architecting high-concurrency microservices, automating event-driven backend pipelines with n8n, and conducting applied machine learning research. Beyond shipping code, I enjoy mentoring peers, building open-source tools, and placing student developers into verified engineering internships.
+                As{" "}
+                <span className="text-[#121212] font-medium">
+                  Lead Researcher &amp; Development Lead
+                </span>{" "}
+                at EvolVIT (VIT Bhopal University), I lead student developer teams in architecting
+                high-concurrency microservices, automating event-driven backend pipelines with n8n,
+                and conducting applied machine learning research.
               </p>
             </div>
 
-            {/* Compact Metric Stats Strip */}
-            <MetricsGrid variant="compact" className="pt-4" />
+            <MetricsGrid variant="compact" className="pt-2" />
           </div>
 
-          {/* Interactive 3D Photo Component */}
-          <div className="w-full order-1 lg:order-2 flex items-center justify-center">
+          <div className="w-full order-1 lg:order-2 flex items-center justify-center about-reveal about-parallax">
             <InteractivePhotoCard />
           </div>
         </div>
       </section>
 
-      {/* --- SECTION 4: MULTI-PAGE PORTAL DIRECTORY --- */}
+      {/* --- SECTION 4: EXPERIENCE (3D Cards Rotate Slider) --- */}
       <section
-        ref={portalSectionRef}
-        data-pose
-        className="w-full py-24 px-6 md:px-12 border-t border-borderDark relative z-10"
+        id="experience"
+        className="w-full border-t border-[#e8e6e0] relative z-10 scroll-mt-0 bg-[#fbfaf7]"
       >
-        <div className="max-w-7xl mx-auto w-full space-y-16">
+        <CardsRotateSlider
+          resetKey={`exp-${experiences.length}`}
+          footerLabel="Scroll to rotate experience"
+          cardClassName="w-[310px] sm:w-[340px] md:w-[365px]"
+          trackPaddingClassName="pl-[calc(50vw-182px)] pr-[calc(50vw-182px)] max-md:pl-[calc(50vw-170px)] max-md:pr-[calc(50vw-170px)] max-sm:pl-[calc(50vw-155px)] max-sm:pr-[calc(50vw-155px)]"
+          rotationAmount={0.9}
+          verticalDrift={0.85}
+          perspective={1200}
+          header={
+            <SectionHeader
+              badge="02 / Career & Leadership"
+              title={
+                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                  Work <span className="italic font-normal">experience.</span>
+                </h2>
+              }
+              subtitle="Industry internships, production engineering, and leadership across tech communities."
+            />
+          }
+          items={experiences.map((exp, idx) => (
+            <ExperienceCard
+              key={exp.id}
+              experience={exp}
+              index={idx}
+              totalCount={experiences.length}
+              compact
+            />
+          ))}
+        />
+      </section>
+
+      {/* --- SECTION 5: FEATURED PROJECTS (3D Cards Rotate Slider) --- */}
+      <section
+        id="projects"
+        className="w-full border-t border-[#e8e6e0] relative z-10 scroll-mt-0 bg-[#fbfaf7]"
+      >
+        <CardsRotateSlider
+          resetKey={`proj-${selectedCategory}-${filteredProjects.length}`}
+          footerLabel="Scroll to rotate projects"
+          cardClassName="w-[300px] sm:w-[330px] md:w-[355px]"
+          trackPaddingClassName="pl-[calc(50vw-178px)] pr-[calc(50vw-178px)] max-md:pl-[calc(50vw-165px)] max-md:pr-[calc(50vw-165px)] max-sm:pl-[calc(50vw-150px)] max-sm:pr-[calc(50vw-150px)]"
+          rotationAmount={0.9}
+          verticalDrift={0.9}
+          perspective={1200}
+          header={
+            <SectionHeader
+              badge="03 / Production Implementations"
+              title={
+                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                  Featured <span className="italic font-normal">projects.</span>
+                </h2>
+              }
+              actions={
+                <CategoryFilter
+                  categories={PROJECT_CATEGORIES as unknown as string[]}
+                  selected={selectedCategory}
+                  onSelect={setSelectedCategory}
+                />
+              }
+            />
+          }
+          items={filteredProjects.map((proj) => (
+            <ProjectCard key={proj.id} project={proj} compact />
+          ))}
+        />
+      </section>
+
+      {/* --- SECTION 6: TECHNICAL SKILLS (Logo Cloud Marquee) --- */}
+      <div id="skills" className="border-t border-[#e8e6e0] relative z-10 scroll-mt-20">
+        <LogoCloudMarquee />
+      </div>
+
+      {/* --- SECTION 7: RESUME --- */}
+      <section
+        id="resume"
+        ref={resumeRef}
+        className="w-full py-16 md:py-20 px-6 md:px-14 border-t border-[#e8e6e0] relative z-10 scroll-mt-20 bg-[#fbfaf7]"
+      >
+        <div className="max-w-[1272px] mx-auto">
           <SectionHeader
-            badge="03 / Site Directory"
-            title="Explore Dedicated Sections."
-            subtitle="Navigate through focused pages dedicated to industry experience, production projects, verified skills, and direct contact."
+            className="mb-12"
+            badge="05 / Official Document"
+            title={
+              <h2 className="text-4xl sm:text-5xl md:text-[54px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                Curriculum <span className="italic font-normal">vitae.</span>
+              </h2>
+            }
+            subtitle="Verified qualifications, education at VIT Bhopal University, project history, and core competencies formatted for technical evaluations."
           />
 
-          {/* 3 Primary Navigation Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <PortalCard
-              href="/experience-projects"
-              icon={Briefcase}
-              pageNumber="01"
-              title="Experience &amp; Projects"
-              description="Career trajectory at EvolVIT, WeWin, and DataTrack, coupled with deep-dives into production software like Atithi &amp; CrashRisk."
-              actionText="View Timeline &amp; Works"
-            />
-            <PortalCard
-              href="/skills"
-              icon={Layers}
-              pageNumber="02"
-              title="Verified Stack"
-              description="Comprehensive breakdown of machine learning toolchains, backend microservices, database architectures, and UI engineering."
-              actionText="Inspect Technical Stack"
-            />
-            <PortalCard
-              href="/get-in-touch"
-              icon={Send}
-              pageNumber="03"
-              title="Get in Touch"
-              description="Direct communication portal for engineering inquiries, research collaborations, internships, and full-time opportunities."
-              actionText="Send Direct Dispatch"
-            />
+          <div className="resume-card-anim editorial-card rounded-[32px] p-8 md:p-14 relative overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-7 space-y-7">
+                <div className="flex items-center space-x-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] flex items-center justify-center text-[#141414]">
+                    <FileText size={22} />
+                  </div>
+                  <div>
+                    <h3 className="text-3xl font-display font-medium text-[#121212] leading-tight">
+                      Abhiral Jain — Resume
+                    </h3>
+                    <p className="text-xs text-[#787773]">
+                      AI/ML Engineer &amp; Full-Stack Developer • Latest Edition
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3.5 bg-[#f7f5f0] p-6 rounded-2xl border border-[#ebe9e4]">
+                  <div className="flex items-start space-x-3">
+                    <CheckCircle2 size={17} className="text-[#141414] mt-0.5 flex-shrink-0" />
+                    <div className="text-sm text-[#4a4946]">
+                      <span className="font-medium text-[#121212]">Education:</span> VIT Bhopal University — B.Tech in Computer Science &amp; Engineering
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <CheckCircle2 size={17} className="text-[#141414] mt-0.5 flex-shrink-0" />
+                    <div className="text-sm text-[#4a4946]">
+                      <span className="font-medium text-[#121212]">Experience:</span> EvolVIT (Lead Researcher &amp; Dev Lead), WeWin Engineering (Software Intern), DataTrack (Full Stack Intern)
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <CheckCircle2 size={17} className="text-[#141414] mt-0.5 flex-shrink-0" />
+                    <div className="text-sm text-[#4a4946]">
+                      <span className="font-medium text-[#121212]">Key Projects:</span> Atithi (DPDP-compliant VMS, Face Recognition), CrashRisk (ML Aviation Risk Simulator), ITSM (Enterprise Multi-Tenant)
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3">
+                    <CheckCircle2 size={17} className="text-[#141414] mt-0.5 flex-shrink-0" />
+                    <div className="text-sm text-[#4a4946]">
+                      <span className="font-medium text-[#121212]">Leadership Impact:</span> Founded 100th Official University Club, placed 50+ student peers into internships
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href="/Abhiral_Jain_Resume.pdf"
+                    download="Abhiral_Jain_Resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-2 px-7 py-3.5 rounded-full bg-[#141414] hover:bg-[#262626] text-white font-medium text-sm shadow-[0_10px_24px_-12px_rgba(0,0,0,0.45)] transition-colors"
+                  >
+                    <Download size={15} />
+                    <span>Download Official PDF</span>
+                  </a>
+
+                  <a
+                    href="/Abhiral_Jain_Resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-2 px-6 py-3.5 rounded-full border border-[#e4e2dc] hover:bg-[#f3f1ec] bg-white text-[#141414] text-sm font-medium transition-colors"
+                  >
+                    <span>Open in new tab</span>
+                    <ExternalLink size={14} />
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <Tilt3DCard maxTilt={6} className="rounded-[24px]">
+                  <div className="rounded-[24px] border border-[#e6e4de] bg-[#fbfaf7] p-6 space-y-5 shadow-[0_18px_36px_-24px_rgba(40,35,25,0.2)]">
+                    <div className="flex items-center justify-between border-b border-[#ebe9e4] pb-3.5">
+                      <div className="flex items-center space-x-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
+                      </div>
+                      <span className="text-[11px] text-[#8b8a87] font-medium">
+                        Abhiral_Jain_Resume.pdf
+                      </span>
+                    </div>
+
+                    <div className="space-y-3.5 text-xs bg-white p-5 rounded-2xl border border-[#ebe9e4]">
+                      <div className="text-[#121212] font-display font-medium text-2xl leading-none">
+                        Abhiral Jain
+                      </div>
+                      <div className="text-[#5c5b57] text-[11.5px]">
+                        jainabhiral7@gmail.com • github.com/AbhiralJain07
+                      </div>
+                      <div className="text-[11px] text-[#8b8a87]">
+                        Bhopal, MP, India • linkedin.com/in/jainabhiral
+                      </div>
+                      <hr className="border-[#ebe9e4]" />
+                      <div className="space-y-1">
+                        <div className="text-[#141414] font-medium uppercase text-[10px] tracking-[0.12em]">
+                          Summary
+                        </div>
+                        <div className="text-[12px] text-[#5c5b57] leading-relaxed">
+                          AI/ML Engineer &amp; Full-Stack Developer experienced in building production SaaS platforms, decoupled microservices, and predictive ML models with sub-200ms latency.
+                        </div>
+                      </div>
+                    </div>
+
+                    <a
+                      href="/Abhiral_Jain_Resume.pdf"
+                      download="Abhiral_Jain_Resume.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-3 rounded-full bg-[#f3f1ec] hover:bg-[#141414] hover:text-white text-[#141414] border border-[#e6e4de] text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <Download size={14} />
+                      <span>Download PDF</span>
+                    </a>
+                  </div>
+                </Tilt3DCard>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* --- SECTION 5: CALL TO ACTION FOOTER BANNER --- */}
-      <section data-pose className="w-full py-20 px-6 md:px-12 border-t border-borderDark relative z-10">
-        <div className="max-w-4xl mx-auto text-center space-y-8 relative z-10">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full border border-accent/30 bg-accent/10 text-accent font-mono text-[11px] uppercase tracking-wider">
-            <Sparkles size={12} />
-            <span>Ready for Production Deployment</span>
+      {/* --- SECTION 8: CONTACT --- */}
+      <section
+        id="contact"
+        ref={contactRef}
+        className="w-full py-16 md:py-20 px-6 md:px-14 border-t border-[#e8e6e0] relative z-10 scroll-mt-20 bg-[#fbfaf7]"
+      >
+        <div className="max-w-[1272px] mx-auto">
+          <div className="max-w-3xl mb-14">
+            <SectionHeader
+              badge="06 / Communications"
+              title={
+                <h2 className="text-5xl sm:text-6xl md:text-[68px] font-display font-medium leading-[0.96] tracking-[-0.04em] text-[#121212]">
+                  Let&apos;s build resilient{" "}
+                  <span className="italic font-normal block sm:inline">software together.</span>
+                </h2>
+              }
+              subtitle="Have a project inquiry, software engineering role, or research collaboration? Send a message below or reach out directly."
+            />
           </div>
 
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-extrabold uppercase tracking-tight text-[#f5f5f7]">
-            Let&apos;s build resilient <br className="hidden sm:inline" />
-            <span className="text-accent">software together.</span>
-          </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-5 space-y-5">
+              <div className="contact-card editorial-card p-8 rounded-[26px]">
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-11 h-11 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] flex items-center justify-center text-[#141414]">
+                    <Mail size={20} />
+                  </div>
+                  <span className="text-[11px] font-medium text-[#8b8a87] uppercase tracking-wider">
+                    Primary Contact
+                  </span>
+                </div>
 
-          <p className="text-zinc-400 font-light text-base sm:text-lg max-w-2xl mx-auto">
-            Available for software engineering roles, machine learning research fellowships, and full-stack architecture engagements.
-          </p>
+                <div className="space-y-1 mb-6">
+                  <div className="text-xs text-[#787773]">Direct email address</div>
+                  <a
+                    href="mailto:jainabhiral7@gmail.com"
+                    className="text-2xl font-display font-medium text-[#121212] hover:opacity-70 transition-opacity block break-all"
+                  >
+                    jainabhiral7@gmail.com
+                  </a>
+                </div>
 
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-            <Magnetic strength={0.25} range={60}>
-              <Link
-                href="/get-in-touch"
-                className="px-8 py-4 rounded-full bg-accent text-black font-bold text-xs uppercase tracking-widest hover:bg-[#00c5dd] hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 cursor-pointer"
-              >
-                START A CONVERSATION →
-              </Link>
-            </Magnetic>
-            <Magnetic strength={0.25} range={60}>
-              <a
-                href="/Abhiral_Jain_Resume.pdf"
-                download="Abhiral_Jain_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-8 py-4 rounded-full border border-borderDark hover:border-accent bg-[#121214]/60 text-zinc-300 hover:text-white text-xs font-semibold uppercase tracking-widest transition-all duration-300 cursor-pointer"
-              >
-                DOWNLOAD CV (PDF)
-              </a>
-            </Magnetic>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="flex-1 py-2.5 px-4 rounded-full border border-[#e4e2dc] hover:bg-[#f3f1ec] bg-white text-xs font-medium text-[#141414] flex items-center justify-center gap-2 transition-colors"
+                  >
+                    {copied ? (
+                      <>
+                        <Check size={14} className="text-emerald-600" />
+                        <span className="text-emerald-700">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={14} />
+                        <span>Copy email</span>
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href="mailto:jainabhiral7@gmail.com"
+                    className="py-2.5 px-5 rounded-full bg-[#141414] hover:bg-[#262626] text-white font-medium text-xs transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <span>Open mail</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+                </div>
+              </div>
+
+              <div className="contact-card editorial-card p-8 rounded-[26px] space-y-4">
+                <div className="text-xs font-medium text-[#787773] uppercase tracking-wider">
+                  Profiles
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <a
+                    href="https://github.com/AbhiralJain07"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <Github size={19} className="text-[#141414]" />
+                      <ArrowUpRight size={14} className="text-[#8b8a87] group-hover:text-[#141414] transition-colors" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#8b8a87]">Codebase</div>
+                      <div className="font-display font-medium text-lg text-[#121212]">GitHub</div>
+                    </div>
+                  </a>
+
+                  <a
+                    href="https://linkedin.com/in/jainabhiral"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <Linkedin size={19} className="text-[#141414]" />
+                      <ArrowUpRight size={14} className="text-[#8b8a87] group-hover:text-[#141414] transition-colors" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#8b8a87]">Network</div>
+                      <div className="font-display font-medium text-lg text-[#121212]">LinkedIn</div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+
+              <div className="contact-card editorial-card p-6 rounded-[24px] grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-[#8b8a87] text-[11px] font-medium uppercase tracking-wider">
+                    <MapPin size={12} />
+                    <span>Location</span>
+                  </div>
+                  <div className="text-sm font-medium text-[#121212]">Bhopal, MP, India</div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-[#8b8a87] text-[11px] font-medium uppercase tracking-wider">
+                    <Clock size={12} />
+                    <span>Local time</span>
+                  </div>
+                  <div className="text-sm font-medium text-[#121212] tabular-nums">
+                    {currentTime || "UTC+05:30"}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 contact-card">
+              <div className="editorial-card rounded-[30px] p-8 md:p-10 space-y-6">
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-2 text-[#787773] text-xs font-medium uppercase tracking-wider">
+                    <MessageSquare size={14} />
+                    <span>Direct Message</span>
+                  </div>
+                  <h3 className="text-3xl sm:text-4xl font-display font-medium tracking-[-0.03em] text-[#121212]">
+                    Send a <span className="italic font-normal">message.</span>
+                  </h3>
+                  <p className="text-sm text-[#787773] leading-relaxed">
+                    Opens your default email client with pre-filled details and copies a formatted draft to your clipboard.
+                  </p>
+                </div>
+
+                {status === "success" ? (
+                  <div className="p-8 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] text-center space-y-4">
+                    <div className="w-12 h-12 rounded-full bg-[#141414] text-white flex items-center justify-center mx-auto">
+                      <Check size={22} />
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-2xl font-display font-medium text-[#121212]">
+                        Email client opened
+                      </h4>
+                      <p className="text-sm text-[#787773]">
+                        A formatted copy of your message is also on your clipboard.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setStatus("idle")}
+                      className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-full bg-[#141414] text-white font-medium text-xs hover:bg-[#262626] transition-colors"
+                    >
+                      <RefreshCw size={13} />
+                      <span>Compose another</span>
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-5 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label htmlFor="name-field" className="block text-xs font-medium text-[#5c5b57]">
+                          Name / Organization *
+                        </label>
+                        <input
+                          id="name-field"
+                          type="text"
+                          value={senderName}
+                          onChange={(e) => setSenderName(e.target.value)}
+                          placeholder="Alex Smith / Studio"
+                          required
+                          className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="email-field" className="block text-xs font-medium text-[#5c5b57]">
+                          Email address *
+                        </label>
+                        <input
+                          id="email-field"
+                          type="email"
+                          value={senderEmail}
+                          onChange={(e) => setSenderEmail(e.target.value)}
+                          placeholder="alex@company.com"
+                          required
+                          className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="subject-field" className="block text-xs font-medium text-[#5c5b57]">
+                        Subject
+                      </label>
+                      <input
+                        id="subject-field"
+                        type="text"
+                        value={subject}
+                        onChange={(e) => setSubject(e.target.value)}
+                        placeholder="Full-Stack / ML Engineering Role"
+                        className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="message-field" className="block text-xs font-medium text-[#5c5b57]">
+                        Message *
+                      </label>
+                      <textarea
+                        id="message-field"
+                        rows={5}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Tell me about the role, project, or collaboration..."
+                        required
+                        className="w-full px-4 py-3 rounded-2xl bg-[#fbfaf7] border border-[#e6e4de] focus:border-[#141414] text-[#121212] placeholder-[#a8a69e] text-sm outline-none transition-colors resize-none"
+                      />
+                    </div>
+
+                    <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="text-xs text-[#8b8a87] flex items-center gap-1.5">
+                        <ShieldCheck size={14} className="text-[#141414]" />
+                        <span>Direct inbox link • No third-party tracking</span>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-3.5 rounded-full bg-[#141414] hover:bg-[#262626] text-white font-medium text-sm shadow-[0_10px_24px_-12px_rgba(0,0,0,0.45)] transition-colors"
+                      >
+                        <Send size={14} />
+                        <span>Send message</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </section>

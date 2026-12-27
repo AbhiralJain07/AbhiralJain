@@ -1,25 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Syne } from "next/font/google";
+import "./orbit-fonts.css";
 import "./globals.css";
 import CustomCursor from "@/components/CustomCursor";
 import SmoothScroll from "@/components/SmoothScroll";
 import TerminalCLI from "@/components/TerminalCLI";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const syne = Syne({
-  subsets: ["latin"],
-  variable: "--font-syne",
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://abhiral-jain.vercel.app"),
@@ -52,9 +38,9 @@ export const metadata: Metadata = {
     siteName: "Abhiral Jain Portfolio",
     images: [
       {
-        url: "/projects/abhiral1.jpeg",
-        width: 1200,
-        height: 630,
+        url: "/projects/abhiral-orbit.jpg",
+        width: 960,
+        height: 1280,
         alt: "Abhiral Jain — AI/ML Engineer & Full-Stack Developer",
       },
     ],
@@ -64,11 +50,11 @@ export const metadata: Metadata = {
     title: "Abhiral Jain | AI/ML Engineer & Full-Stack Developer",
     description:
       "Production architectures featuring DPDP 2023 compliant microservices, sub-200ms ML inference, and interactive WebGL graphics.",
-    images: ["/projects/abhiral1.jpeg"],
+    images: ["/projects/abhiral-orbit.jpg"],
   },
   icons: {
-    icon: "/logo-white.png",
-    apple: "/logo-white.png",
+    icon: "/logo-dark.png",
+    apple: "/logo-dark.png",
   },
 };
 
@@ -80,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${syne.variable} font-sans bg-[#0b0b0c] text-[#f5f5f7] antialiased selection:bg-accent selection:text-black flex flex-col min-h-screen`}
+        className="font-sans bg-[#fbfaf7] text-[#121212] antialiased selection:bg-[#141414] selection:text-[#fbfaf7] flex flex-col min-h-screen"
       >
         <SmoothScroll>
           <CustomCursor />

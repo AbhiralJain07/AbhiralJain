@@ -179,71 +179,71 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
   };
 
   return (
-    <div className="w-full bg-[#0d0d10] border border-borderDark/80 rounded-2xl overflow-hidden shadow-2xl relative">
+    <div className="w-full editorial-card rounded-[28px] overflow-hidden relative">
       {/* Top Banner Telemetry Bar */}
-      <div className="px-6 py-4 border-b border-borderDark bg-[#111114] flex flex-wrap items-center justify-between gap-4">
+      <div className="px-6 py-4 border-b border-[#ebe9e4] bg-[#f7f5f0] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
+          <div className="p-2 rounded-xl bg-white border border-[#e6e4de] text-[#141414]">
             <Gauge size={18} />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <span className="text-xs font-bold font-mono tracking-widest uppercase text-white">
-                CRASHRISK // PREDICTIVE SIMULATOR
+              <span className="text-xs font-semibold tracking-wider uppercase text-[#121212]">
+                CrashRisk Simulator
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono">
-                LIVE MODEL
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+                Live model
               </span>
             </div>
-            <p className="text-[11px] text-zinc-400 font-mono">
+            <p className="text-[11px] text-[#787773]">
               Gradient Boosting (300 Trees) · 11 Cross-Domain Parameters
             </p>
           </div>
         </div>
 
         {/* Live Latency & Status */}
-        <div className="flex items-center space-x-3 text-xs font-mono">
+        <div className="flex items-center space-x-3 text-xs">
           {result?.render_warming_up && (
-            <span className="px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] flex items-center gap-1.5 animate-pulse">
+            <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] flex items-center gap-1.5">
               <RefreshCw size={11} className="animate-spin" />
-              <span>Render Cold-Start Waking Up · Local Model Active</span>
+              <span>Cloud warming up · Local model active</span>
             </span>
           )}
 
           {result?.latency_ms && (
-            <div className="px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent font-semibold flex items-center gap-1 text-[11px]">
+            <div className="px-3 py-1 rounded-full bg-white border border-[#e6e4de] text-[#141414] font-medium flex items-center gap-1 text-[11px]">
               <Zap size={12} />
-              <span>{result.latency_ms}ms Latency</span>
+              <span>{result.latency_ms}ms</span>
             </div>
           )}
         </div>
       </div>
 
       {/* Preset Scenario Quick-Pills */}
-      <div className="px-6 py-3 bg-[#0a0a0c] border-b border-borderDark/60 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 flex items-center gap-1">
-          <Layers size={12} className="text-accent" />
-          Test Scenarios:
+      <div className="px-6 py-3 bg-[#fbfaf7] border-b border-[#ebe9e4] flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-[11px] font-medium text-[#787773] flex items-center gap-1">
+          <Layers size={12} className="text-[#141414]" />
+          Scenarios:
         </span>
         {PRESETS.map((preset) => (
           <button
             key={preset.name}
             onClick={() => applyPreset(preset.params)}
-            className="px-3 py-1 rounded-full border border-borderDark hover:border-accent/60 bg-[#141418] hover:bg-[#1a1a20] text-zinc-300 hover:text-white text-[11px] font-mono transition-all cursor-pointer"
+            className="px-3 py-1 rounded-full border border-[#e4e2dc] hover:bg-[#141414] hover:text-white hover:border-[#141414] bg-white text-[#4a4946] text-[11px] font-medium transition-colors cursor-pointer"
             title={preset.desc}
           >
             {preset.name}
           </button>
         ))}
-        <div className="ml-auto flex items-center space-x-2 text-[11px] font-mono text-zinc-400">
+        <div className="ml-auto flex items-center space-x-2 text-[11px] text-[#5c5b57]">
           <label className="flex items-center space-x-1.5 cursor-pointer">
             <input
               type="checkbox"
               checked={autoRun}
               onChange={(e) => setAutoRun(e.target.checked)}
-              className="accent-accent cursor-pointer"
+              className="accent-[#141414] cursor-pointer"
             />
-            <span className="text-[10px] uppercase tracking-wider text-zinc-400">Live Auto-Evaluate</span>
+            <span className="text-[11px] font-medium">Auto-evaluate</span>
           </label>
         </div>
       </div>
@@ -252,16 +252,15 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
       <div className={`p-6 grid grid-cols-1 ${compact ? "lg:grid-cols-1" : "lg:grid-cols-12"} gap-8`}>
         {/* Controls Column */}
         <div className={`${compact ? "" : "lg:col-span-7"} space-y-5`}>
-          {/* Section: Aircraft & Maintenance */}
           <div className="space-y-3">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold border-b border-borderDark/60 pb-1 flex justify-between">
-              <span>✈ 1. Aircraft & Maintenance Recency</span>
+            <div className="text-[11px] uppercase tracking-wider text-[#787773] font-medium border-b border-[#ebe9e4] pb-1.5">
+              1. Aircraft &amp; Maintenance Recency
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Aircraft Age</span>
-                  <span className="text-accent font-bold">{params.aircraft_age} yrs</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Aircraft Age</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.aircraft_age} yrs</span>
                 </div>
                 <input
                   type="range"
@@ -270,13 +269,13 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="1"
                   value={params.aircraft_age}
                   onChange={(e) => updateParam("aircraft_age", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Days Since Maintenance</span>
-                  <span className="text-accent font-bold">{params.maintenance_days} days</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Days Since Maintenance</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.maintenance_days} days</span>
                 </div>
                 <input
                   type="range"
@@ -285,22 +284,21 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="1"
                   value={params.maintenance_days}
                   onChange={(e) => updateParam("maintenance_days", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
             </div>
           </div>
 
-          {/* Section: Crew Recency & Experience */}
           <div className="space-y-3">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold border-b border-borderDark/60 pb-1 flex justify-between">
-              <span>👨‍✈️ 2. Flight Crew Qualifications</span>
+            <div className="text-[11px] uppercase tracking-wider text-[#787773] font-medium border-b border-[#ebe9e4] pb-1.5">
+              2. Flight Crew Qualifications
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Pilot Flight Hours</span>
-                  <span className="text-accent font-bold">{params.pilot_hours.toLocaleString()} hrs</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Pilot Flight Hours</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.pilot_hours.toLocaleString()} hrs</span>
                 </div>
                 <input
                   type="range"
@@ -309,13 +307,13 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="100"
                   value={params.pilot_hours}
                   onChange={(e) => updateParam("pilot_hours", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Days Since Last Flight</span>
-                  <span className="text-accent font-bold">{params.pilot_recency} days</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Days Since Last Flight</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.pilot_recency} days</span>
                 </div>
                 <input
                   type="range"
@@ -324,22 +322,21 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="1"
                   value={params.pilot_recency}
                   onChange={(e) => updateParam("pilot_recency", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
             </div>
           </div>
 
-          {/* Section: Weather & Environment */}
           <div className="space-y-3">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold border-b border-borderDark/60 pb-1 flex justify-between">
-              <span>🌩 3. Meteorological & Environmental Conditions</span>
+            <div className="text-[11px] uppercase tracking-wider text-[#787773] font-medium border-b border-[#ebe9e4] pb-1.5">
+              3. Meteorological Conditions
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Weather Severity</span>
-                  <span className="text-accent font-bold">{params.weather_severity.toFixed(1)}/10</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Weather Severity</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.weather_severity.toFixed(1)}/10</span>
                 </div>
                 <input
                   type="range"
@@ -348,13 +345,13 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="0.1"
                   value={params.weather_severity}
                   onChange={(e) => updateParam("weather_severity", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Visibility (mi)</span>
-                  <span className="text-accent font-bold">{params.visibility.toFixed(1)} mi</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Visibility (mi)</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.visibility.toFixed(1)} mi</span>
                 </div>
                 <input
                   type="range"
@@ -363,13 +360,13 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="0.1"
                   value={params.visibility}
                   onChange={(e) => updateParam("visibility", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Turbulence (0-10)</span>
-                  <span className="text-accent font-bold">{params.turbulence.toFixed(1)}</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Turbulence (0-10)</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.turbulence.toFixed(1)}</span>
                 </div>
                 <input
                   type="range"
@@ -378,22 +375,21 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="0.1"
                   value={params.turbulence}
                   onChange={(e) => updateParam("turbulence", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
             </div>
           </div>
 
-          {/* Section: Operational Context */}
           <div className="space-y-3">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold border-b border-borderDark/60 pb-1 flex justify-between">
-              <span>🛫 4. Operational Context & Seasonality</span>
+            <div className="text-[11px] uppercase tracking-wider text-[#787773] font-medium border-b border-[#ebe9e4] pb-1.5">
+              4. Operational Context &amp; Seasonality
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1">
-                  <span className="text-zinc-400">Airport Index</span>
-                  <span className="text-accent font-bold">{params.airport_complexity.toFixed(1)}</span>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-[#5c5b57]">Airport Index</span>
+                  <span className="text-[#121212] font-semibold tabular-nums">{params.airport_complexity.toFixed(1)}</span>
                 </div>
                 <input
                   type="range"
@@ -402,15 +398,15 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                   step="0.1"
                   value={params.airport_complexity}
                   onChange={(e) => updateParam("airport_complexity", Number(e.target.value))}
-                  className="w-full accent-accent bg-borderDark h-1.5 rounded cursor-pointer"
+                  className="w-full accent-[#141414] bg-[#e6e4de] h-1.5 rounded cursor-pointer"
                 />
               </div>
               <div>
-                <span className="text-[10px] font-mono text-zinc-400 block mb-1">Flight Time</span>
+                <span className="text-[11px] text-[#5c5b57] block mb-1">Flight Time</span>
                 <select
                   value={params.time_risk}
                   onChange={(e) => updateParam("time_risk", Number(e.target.value))}
-                  className="w-full bg-[#151518] border border-borderDark rounded px-2 py-1 text-xs font-mono text-zinc-200 outline-none"
+                  className="w-full bg-[#fbfaf7] border border-[#e6e4de] rounded-xl px-2.5 py-1.5 text-xs text-[#121212] outline-none focus:border-[#141414]"
                 >
                   <option value={0.2}>Daytime</option>
                   <option value={0.4}>Dawn/Dusk</option>
@@ -418,11 +414,11 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                 </select>
               </div>
               <div>
-                <span className="text-[10px] font-mono text-zinc-400 block mb-1">Season</span>
+                <span className="text-[11px] text-[#5c5b57] block mb-1">Season</span>
                 <select
                   value={params.season_risk}
                   onChange={(e) => updateParam("season_risk", Number(e.target.value))}
-                  className="w-full bg-[#151518] border border-borderDark rounded px-2 py-1 text-xs font-mono text-zinc-200 outline-none"
+                  className="w-full bg-[#fbfaf7] border border-[#e6e4de] rounded-xl px-2.5 py-1.5 text-xs text-[#121212] outline-none focus:border-[#141414]"
                 >
                   <option value={0.3}>Spring</option>
                   <option value={0.6}>Summer</option>
@@ -431,11 +427,11 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                 </select>
               </div>
               <div>
-                <span className="text-[10px] font-mono text-zinc-400 block mb-1">Cargo Type</span>
+                <span className="text-[11px] text-[#5c5b57] block mb-1">Cargo Type</span>
                 <select
                   value={params.cargo_type}
                   onChange={(e) => updateParam("cargo_type", Number(e.target.value))}
-                  className="w-full bg-[#151518] border border-borderDark rounded px-2 py-1 text-xs font-mono text-zinc-200 outline-none"
+                  className="w-full bg-[#fbfaf7] border border-[#e6e4de] rounded-xl px-2.5 py-1.5 text-xs text-[#121212] outline-none focus:border-[#141414]"
                 >
                   <option value={0}>Passenger</option>
                   <option value={1}>Cargo</option>
@@ -449,17 +445,17 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
             <button
               onClick={() => runPrediction(params)}
               disabled={loading}
-              className="w-full py-3 rounded-lg bg-accent text-black font-mono font-bold text-xs uppercase tracking-widest hover:bg-[#00c5dd] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(0,229,255,0.3)]"
+              className="w-full py-3 rounded-full bg-[#141414] hover:bg-[#262626] text-white font-medium text-xs tracking-wider uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <>
                   <RefreshCw size={14} className="animate-spin" />
-                  <span>Computing Multi-Feature Inference...</span>
+                  <span>Computing Inference…</span>
                 </>
               ) : (
                 <>
                   <Zap size={14} />
-                  <span>Run Gradient Boosting Inference</span>
+                  <span>Run Inference</span>
                 </>
               )}
             </button>
@@ -469,41 +465,39 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
         {/* Output Panel Right */}
         <div className={`${compact ? "" : "lg:col-span-5"} flex flex-col justify-between space-y-4`}>
           {result ? (
-            <div className="bg-[#121216] border border-borderDark rounded-xl p-5 flex flex-col justify-between h-full space-y-5">
-              {/* Risk Tier Badge */}
+            <div className="bg-[#f7f5f0] border border-[#e8e6e0] rounded-2xl p-5 flex flex-col justify-between h-full space-y-5">
               <div
-                className="p-5 rounded-xl border text-center relative overflow-hidden transition-all duration-500"
+                className="p-5 rounded-2xl border text-center relative overflow-hidden transition-all duration-500"
                 style={{
-                  borderColor: `${result.tier_info.color}60`,
-                  backgroundColor: `${result.tier_info.color}15`,
+                  borderColor: `${result.tier_info.color}45`,
+                  backgroundColor: `${result.tier_info.color}12`,
                 }}
               >
                 <div className="text-3xl mb-1">{result.tier_info.emoji}</div>
                 <div
-                  className="text-3xl font-display font-extrabold tracking-tight uppercase"
+                  className="text-3xl font-display font-medium tracking-tight"
                   style={{ color: result.tier_info.color }}
                 >
-                  {result.tier_info.label} RISK
+                  {result.tier_info.label} Risk
                 </div>
-                <p className="text-xs text-zinc-300 font-sans mt-2 leading-relaxed">
+                <p className="text-xs text-[#4a4946] mt-2 leading-relaxed">
                   {result.tier_info.desc}
                 </p>
               </div>
 
-              {/* Probabilities distribution */}
               <div className="space-y-2">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold flex justify-between">
-                  <span>Class Probability Vector</span>
-                  <span className="text-accent font-normal">Softmax Distribution</span>
+                <div className="text-[11px] uppercase tracking-wider text-[#787773] font-medium flex justify-between">
+                  <span>Probability Vector</span>
+                  <span>Softmax</span>
                 </div>
 
-                <div className="space-y-1.5 font-mono text-xs">
+                <div className="space-y-1.5 text-xs">
                   {(
                     [
-                      { key: "Low", color: "#22c55e" },
-                      { key: "Moderate", color: "#f59e0b" },
-                      { key: "High", color: "#f97316" },
-                      { key: "Critical", color: "#ef4444" },
+                      { key: "Low", color: "#16a34a" },
+                      { key: "Moderate", color: "#d97706" },
+                      { key: "High", color: "#ea580c" },
+                      { key: "Critical", color: "#dc2626" },
                     ] as const
                   ).map((tier) => {
                     const prob = result.probabilities[tier.key] || 0;
@@ -513,9 +507,9 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                           <span style={{ color: tier.color }} className="font-semibold">
                             {tier.key}
                           </span>
-                          <span className="text-zinc-300">{prob}%</span>
+                          <span className="text-[#4a4946] tabular-nums">{prob}%</span>
                         </div>
-                        <div className="h-1.5 bg-black/50 rounded-full overflow-hidden">
+                        <div className="h-1.5 bg-[#e6e4de] rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{
@@ -530,44 +524,42 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                 </div>
               </div>
 
-              {/* Top Contributing Factors */}
               <div className="space-y-2">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-bold">
-                  <span>Top Contributing Risk Drivers</span>
+                <div className="text-[11px] uppercase tracking-wider text-[#787773] font-medium">
+                  Top Risk Drivers
                 </div>
-                <div className="space-y-1.5 font-mono text-xs">
+                <div className="space-y-1.5 text-xs">
                   {result.top_factors.map((factor, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between text-[11px] bg-[#0c0c0e] px-3 py-1.5 rounded border border-borderDark/60"
+                      className="flex items-center justify-between text-[11.5px] bg-white px-3 py-1.5 rounded-xl border border-[#ebe9e4]"
                     >
-                      <span className="text-zinc-300">{factor.name}</span>
-                      <span className="text-amber-400 font-bold">+{factor.score}% impact</span>
+                      <span className="text-[#4a4946]">{factor.name}</span>
+                      <span className="text-[#141414] font-semibold tabular-nums">+{factor.score}%</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Footer status link */}
-              <div className="pt-3 border-t border-borderDark/60 flex items-center justify-between text-[10px] font-mono text-zinc-500">
-                <span className="flex items-center gap-1 text-emerald-400">
+              <div className="pt-3 border-t border-[#e6e4de] flex items-center justify-between text-[11px] text-[#787773]">
+                <span className="flex items-center gap-1 text-emerald-700 font-medium">
                   <ShieldCheck size={12} />
-                  Validation: 83.15% Test Accuracy
+                  83.15% Test Accuracy
                 </span>
                 <a
                   href="https://crashrisk.onrender.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-accent underline transition-colors"
+                  className="text-[#141414] hover:opacity-70 underline transition-opacity"
                 >
-                  Full Deployment →
+                  Full deployment →
                 </a>
               </div>
             </div>
           ) : (
-            <div className="bg-[#121216] border border-borderDark rounded-xl p-8 flex flex-col items-center justify-center text-center text-zinc-500 font-mono text-xs space-y-3 h-full">
-              <RefreshCw size={24} className="animate-spin text-accent" />
-              <span>Initializing Flask ML risk evaluator...</span>
+            <div className="bg-[#f7f5f0] border border-[#e8e6e0] rounded-2xl p-8 flex flex-col items-center justify-center text-center text-[#787773] text-xs space-y-3 h-full">
+              <RefreshCw size={22} className="animate-spin text-[#141414]" />
+              <span>Initializing risk evaluator…</span>
             </div>
           )}
         </div>
