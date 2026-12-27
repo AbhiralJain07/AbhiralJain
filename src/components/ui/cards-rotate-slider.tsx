@@ -11,6 +11,7 @@ import {
 } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { EditorialRings3D } from "@/components/ui/tech-orbit-3d";
 
 function prefersReducedMotion() {
   if (typeof window === "undefined") return false;
@@ -275,9 +276,12 @@ export default function CardsRotateSlider({
       style={{ overflowX: "clip", backgroundColor }}
     >
       <div
-        className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-20 pb-6 md:pt-24 md:pb-8"
+        className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-20 pb-5 md:pt-[84px] md:pb-6"
         style={{ perspective: reducedMotion ? REDUCED_PERSPECTIVE : `${perspective}px` }}
       >
+        {/* Ambient 3D concentric orbital rings & receding dot grid */}
+        <EditorialRings3D />
+
         {/* Optional pinned section header */}
         {header && (
           <div className="relative z-20 w-full max-w-[1272px] mx-auto px-6 md:px-14 shrink-0">

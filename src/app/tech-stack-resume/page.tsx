@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Download, ExternalLink, FileText, CheckCircle2, ArrowRight } from "lucide-react";
 import SectionHeader from "@/components/SectionHeader";
 import LogoCloudMarquee from "@/components/ui/logo-cloud-marquee";
+import { Tilt3DCard } from "@/components/ui/tech-orbit-3d";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -164,50 +165,52 @@ export default function TechStackResumePage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-[24px] border border-[#e6e4de] bg-[#fbfaf7] p-6 space-y-5 shadow-[0_18px_36px_-24px_rgba(40,35,25,0.2)]">
-                <div className="flex items-center justify-between border-b border-[#ebe9e4] pb-3.5">
-                  <div className="flex items-center space-x-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
-                  </div>
-                  <span className="text-[11px] text-[#8b8a87] font-medium">
-                    Abhiral_Jain_Resume.pdf
-                  </span>
-                </div>
-
-                <div className="space-y-3.5 text-xs bg-white p-5 rounded-2xl border border-[#ebe9e4]">
-                  <div className="text-[#121212] font-display font-medium text-2xl leading-none">
-                    Abhiral Jain
-                  </div>
-                  <div className="text-[#5c5b57] text-[11.5px]">
-                    jainabhiral7@gmail.com • github.com/AbhiralJain07
-                  </div>
-                  <div className="text-[11px] text-[#8b8a87]">
-                    Bhopal, MP, India • linkedin.com/in/jainabhiral
-                  </div>
-                  <hr className="border-[#ebe9e4]" />
-                  <div className="space-y-1">
-                    <div className="text-[#141414] font-medium uppercase text-[10px] tracking-[0.12em]">
-                      Summary
+              <Tilt3DCard maxTilt={6} className="rounded-[24px]">
+                <div className="rounded-[24px] border border-[#e6e4de] bg-[#fbfaf7] p-6 space-y-5 shadow-[0_18px_36px_-24px_rgba(40,35,25,0.2)]">
+                  <div className="flex items-center justify-between border-b border-[#ebe9e4] pb-3.5">
+                    <div className="flex items-center space-x-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#d9d6cf]" />
                     </div>
-                    <div className="text-[12px] text-[#5c5b57] leading-relaxed">
-                      AI/ML Engineer &amp; Full-Stack Developer experienced in building production SaaS platforms, decoupled microservices, and predictive ML models with sub-200ms latency.
+                    <span className="text-[11px] text-[#8b8a87] font-medium">
+                      Abhiral_Jain_Resume.pdf
+                    </span>
+                  </div>
+
+                  <div className="space-y-3.5 text-xs bg-white p-5 rounded-2xl border border-[#ebe9e4]">
+                    <div className="text-[#121212] font-display font-medium text-2xl leading-none">
+                      Abhiral Jain
+                    </div>
+                    <div className="text-[#5c5b57] text-[11.5px]">
+                      jainabhiral7@gmail.com • github.com/AbhiralJain07
+                    </div>
+                    <div className="text-[11px] text-[#8b8a87]">
+                      Bhopal, MP, India • linkedin.com/in/jainabhiral
+                    </div>
+                    <hr className="border-[#ebe9e4]" />
+                    <div className="space-y-1">
+                      <div className="text-[#141414] font-medium uppercase text-[10px] tracking-[0.12em]">
+                        Summary
+                      </div>
+                      <div className="text-[12px] text-[#5c5b57] leading-relaxed">
+                        AI/ML Engineer &amp; Full-Stack Developer experienced in building production SaaS platforms, decoupled microservices, and predictive ML models with sub-200ms latency.
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <a
-                  href="/Abhiral_Jain_Resume.pdf"
-                  download="Abhiral_Jain_Resume.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3 rounded-full bg-[#f3f1ec] hover:bg-[#141414] hover:text-white text-[#141414] border border-[#e6e4de] text-xs font-medium flex items-center justify-center gap-2 transition-colors"
-                >
-                  <Download size={14} />
-                  <span>Download PDF</span>
-                </a>
-              </div>
+                  <a
+                    href="/Abhiral_Jain_Resume.pdf"
+                    download="Abhiral_Jain_Resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 rounded-full bg-[#f3f1ec] hover:bg-[#141414] hover:text-white text-[#141414] border border-[#e6e4de] text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Download size={14} />
+                    <span>Download PDF</span>
+                  </a>
+                </div>
+              </Tilt3DCard>
             </div>
           </div>
         </div>

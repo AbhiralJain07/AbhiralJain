@@ -26,6 +26,7 @@ import {
   FlowingLogos,
   type FlowingLogoItem,
 } from "@/components/ui/logo-cloud-marquee-utils/flowing-logos";
+import { TechOrbit3D } from "@/components/ui/tech-orbit-3d";
 import { cn } from "@/lib/utils";
 
 export type Logo = FlowingLogoItem;
@@ -82,75 +83,104 @@ export default function LogoCloudMarquee({
   return (
     <section
       className={cn(
-        "relative w-full overflow-hidden py-24 md:py-28 bg-[#fbfaf7]",
+        "relative w-full overflow-hidden py-14 md:py-20 bg-[#fbfaf7]",
         className
       )}
     >
       <div className="mx-auto max-w-[1272px] px-6 md:px-14">
-        {badge && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 text-center lg:text-left space-y-4">
+            {badge && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4 }}
+                className="flex justify-center lg:justify-start"
+              >
+                <span className="inline-flex items-center rounded-full border border-[#e6e4de] bg-white px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#787773]">
+                  {badge}
+                </span>
+              </motion.div>
+            )}
+
+            <h2 className="relative z-10 font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] text-[#121212] sm:text-5xl md:text-[54px]">
+              {words.map((word, index) => (
+                <motion.span
+                  key={`${word}-${index}`}
+                  initial={{ opacity: 0, filter: "blur(6px)", y: 12 }}
+                  whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.42,
+                    delay: index * 0.05,
+                    ease: "easeOut",
+                  }}
+                  className="mr-[0.26em] inline-block"
+                >
+                  {word}
+                </motion.span>
+              ))}
+              {italicWord && (
+                <motion.span
+                  initial={{ opacity: 0, filter: "blur(6px)", y: 12 }}
+                  whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.48,
+                    delay: words.length * 0.05,
+                    ease: "easeOut",
+                  }}
+                  className="inline-block italic font-normal"
+                >
+                  {italicWord}
+                </motion.span>
+              )}
+            </h2>
+
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+              className="relative z-10 max-w-xl mx-auto lg:mx-0 text-[15px] leading-relaxed text-[#787773] md:text-[16px]"
+            >
+              {description}
+            </motion.p>
+
+            <div className="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-[12px] text-[#5c5b57]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#141414]" />
+                {data.length + (secondaryData?.length ?? 0)} Core Technologies
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#141414]/40" />
+                Move cursor over 3D sphere
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#141414]/25" />
+                Hover logos to pause
+              </span>
+            </div>
+          </div>
+
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.92 }}
+            whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            className="mb-5 flex justify-center"
+            transition={{ duration: 0.65, ease: "easeOut" }}
+            className="lg:col-span-5 flex items-center justify-center"
           >
-            <span className="inline-flex items-center rounded-full border border-[#e6e4de] bg-white px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#787773]">
-              {badge}
-            </span>
+            <TechOrbit3D className="h-[270px] w-full max-w-[360px] sm:h-[300px]" />
           </motion.div>
-        )}
-
-        <h2 className="relative z-10 mx-auto max-w-4xl text-center font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] text-[#121212] sm:text-5xl md:text-[58px]">
-          {words.map((word, index) => (
-            <motion.span
-              key={`${word}-${index}`}
-              initial={{ opacity: 0, filter: "blur(6px)", y: 12 }}
-              whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.42,
-                delay: index * 0.06,
-                ease: "easeOut",
-              }}
-              className="mr-[0.26em] inline-block"
-            >
-              {word}
-            </motion.span>
-          ))}
-          {italicWord && (
-            <motion.span
-              initial={{ opacity: 0, filter: "blur(6px)", y: 12 }}
-              whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.48,
-                delay: words.length * 0.06,
-                ease: "easeOut",
-              }}
-              className="inline-block italic font-normal"
-            >
-              {italicWord}
-            </motion.span>
-          )}
-        </h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="relative z-10 mx-auto mt-5 max-w-2xl text-center text-[15px] leading-relaxed text-[#787773] md:text-[16.5px]"
-        >
-          {description}
-        </motion.p>
+        </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.55, delay: 0.4 }}
-          className="relative mt-14 space-y-5"
+          transition={{ duration: 0.55, delay: 0.3 }}
+          className="relative mt-8 md:mt-10 space-y-4"
         >
           {/* Warm cream edge masks (Tailwind 3 compatible) */}
           <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 sm:w-28 md:w-36 bg-gradient-to-r from-[#fbfaf7] via-[#fbfaf7]/80 to-transparent" />
@@ -159,7 +189,7 @@ export default function LogoCloudMarquee({
           <FlowingLogos
             data={data}
             variant="wide"
-            className="[--duration:34s] [--gap:1.15rem]"
+            className="[--duration:34s] [--gap:1.1rem]"
           />
 
           {secondaryData && secondaryData.length > 0 && (
@@ -167,14 +197,10 @@ export default function LogoCloudMarquee({
               data={secondaryData}
               variant="wide"
               reverse
-              className="[--duration:40s] [--gap:1.15rem]"
+              className="[--duration:40s] [--gap:1.1rem]"
             />
           )}
         </motion.div>
-
-        <p className="mt-8 text-center text-[11px] uppercase tracking-[0.16em] text-[#8b8a87]">
-          Hover to pause • Full-stack, AI/ML &amp; infrastructure
-        </p>
       </div>
     </section>
   );

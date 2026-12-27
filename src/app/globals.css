@@ -88,6 +88,24 @@ html.lenis, html.lenis body {
   }
 }
 
+@keyframes editorial-spin {
+  from {
+    transform: rotateX(70deg) rotateZ(-8deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateZ(352deg);
+  }
+}
+
+@keyframes editorial-spin-rev {
+  from {
+    transform: rotateX(62deg) rotateY(18deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateX(62deg) rotateY(18deg) rotateZ(0deg);
+  }
+}
+
 @keyframes marquee {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
