@@ -6,51 +6,42 @@ import SmoothScroll from "@/components/SmoothScroll";
 import TerminalCLI from "@/components/TerminalCLI";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { FlickeringGrid } from "@/components/ui/flickering-grid";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://abhiral-jain.vercel.app"),
+  metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: "Abhiral Jain | AI/ML Engineer & Full-Stack Developer",
-    template: "%s | Abhiral Jain",
+    default: `${SITE_CONFIG.name} | ${SITE_CONFIG.role}`,
+    template: `%s | ${SITE_CONFIG.name}`,
   },
-  description:
-    "Portfolio of Abhiral Jain: Lead Researcher & Development Lead at EvolVIT. Production architectures featuring DPDP 2023 compliant microservices, sub-200ms ML inference, and interactive WebGL graphics.",
-  keywords: [
-    "Abhiral Jain",
-    "AI/ML Engineer",
-    "Full Stack Developer",
-    "Machine Learning Engineer",
-    "Next.js",
-    "Three.js",
-    "EvolVIT",
-    "Atithi VMS",
-    "CrashRisk",
-  ],
-  authors: [{ name: "Abhiral Jain", url: "https://abhiral-jain.vercel.app" }],
-  creator: "Abhiral Jain",
+  description: SITE_CONFIG.metaDescription,
+  keywords: [...SITE_CONFIG.keywords],
+  authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
+  creator: SITE_CONFIG.name,
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://abhiral-jain.vercel.app",
-    title: "Abhiral Jain | AI/ML Engineer & Full-Stack Developer",
+    url: SITE_CONFIG.url,
+    title: `${SITE_CONFIG.name} | ${SITE_CONFIG.role}`,
     description:
-      "Production architectures featuring DPDP 2023 compliant microservices, sub-200ms ML inference, and interactive WebGL graphics.",
-    siteName: "Abhiral Jain Portfolio",
+      "Full-stack web applications, n8n API automation pipelines, and applied machine learning projects by Abhiral Jain.",
+    siteName: `${SITE_CONFIG.name} Portfolio`,
     images: [
       {
-        url: "/projects/abhiral-orbit.jpg",
+        url: SITE_CONFIG.portrait.full,
         width: 960,
         height: 1280,
-        alt: "Abhiral Jain — AI/ML Engineer & Full-Stack Developer",
+        alt: `${SITE_CONFIG.name} — ${SITE_CONFIG.role}`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Abhiral Jain | AI/ML Engineer & Full-Stack Developer",
+    title: `${SITE_CONFIG.name} | ${SITE_CONFIG.role}`,
     description:
-      "Production architectures featuring DPDP 2023 compliant microservices, sub-200ms ML inference, and interactive WebGL graphics.",
-    images: ["/projects/abhiral-orbit.jpg"],
+      "Full-stack web applications, n8n API automation pipelines, and applied machine learning projects by Abhiral Jain.",
+    images: [SITE_CONFIG.portrait.full],
   },
   icons: {
     icon: "/logo-dark.png",
@@ -66,8 +57,21 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className="font-sans bg-[#fbfaf7] text-[#121212] antialiased selection:bg-[#141414] selection:text-[#fbfaf7] flex flex-col min-h-screen"
+        className="font-sans bg-[#fbfaf7] text-[#121212] antialiased selection:bg-[#141414] selection:text-[#fbfaf7] flex flex-col min-h-screen relative"
       >
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
+        >
+          <FlickeringGrid
+            className="size-full"
+            squareSize={4}
+            gridGap={6}
+            color="#787773"
+            maxOpacity={0.16}
+            flickerChance={0.1}
+          />
+        </div>
         <SmoothScroll>
           <CustomCursor />
           <TerminalCLI />

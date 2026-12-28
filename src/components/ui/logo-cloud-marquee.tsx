@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import {
   Activity,
   Bot,
-  Box,
   Brain,
   Code2,
   Cpu,
@@ -17,7 +16,6 @@ import {
   Lock,
   Network,
   Server,
-  Sparkles,
   Terminal,
   Workflow,
   Zap,
@@ -43,37 +41,35 @@ export interface LogoCloudMarqueeProps {
 
 export const PORTFOLIO_TECH_ROW_1: Logo[] = [
   { name: "TypeScript", category: "Language", icon: <FileCode2 size={16} /> },
-  { name: "Next.js 14", category: "Full-Stack", icon: <Layers size={16} /> },
-  { name: "React", category: "UI Library", icon: <Code2 size={16} /> },
+  { name: "JavaScript", category: "Language", icon: <Code2 size={16} /> },
   { name: "Python", category: "AI / Backend", icon: <Terminal size={16} /> },
+  { name: "C#", category: "Backend", icon: <FileCode2 size={16} /> },
+  { name: "React", category: "UI Library", icon: <Code2 size={16} /> },
+  { name: "Next.js", category: "Full-Stack", icon: <Layers size={16} /> },
   { name: "Node.js", category: "Runtime", icon: <Server size={16} /> },
   { name: "Express.js", category: "REST APIs", icon: <Zap size={16} /> },
-  { name: "FastAPI", category: "Microservices", icon: <Activity size={16} /> },
+  { name: "ASP.NET Core", category: "Web API", icon: <Activity size={16} /> },
   { name: "Flask", category: "ML Serving", icon: <Cpu size={16} /> },
-  { name: "Tailwind CSS", category: "Styling", icon: <Sparkles size={16} /> },
-  { name: "GSAP & Three.js", category: "Motion / 3D", icon: <Box size={16} /> },
 ];
 
 export const PORTFOLIO_TECH_ROW_2: Logo[] = [
-  { name: "Scikit-learn", category: "ML Modeling", icon: <Brain size={16} /> },
-  { name: "Gradient Boosting", category: "Ensembles", icon: <Network size={16} /> },
-  { name: "InsightFace", category: "Computer Vision", icon: <Bot size={16} /> },
-  { name: "LangChain", category: "AI Systems", icon: <Sparkles size={16} /> },
+  { name: "SQL", category: "Query Language", icon: <Database size={16} /> },
   { name: "PostgreSQL", category: "Relational DB", icon: <Database size={16} /> },
   { name: "MongoDB", category: "Document DB", icon: <Database size={16} /> },
-  { name: "Redis", category: "In-Memory", icon: <Zap size={16} /> },
-  { name: "Docker", category: "Containers", icon: <Box size={16} /> },
-  { name: "n8n.io", category: "Automation", icon: <Workflow size={16} /> },
-  { name: "JWT & RBAC", category: "Security", icon: <Lock size={16} /> },
+  { name: "RabbitMQ", category: "Messaging", icon: <Network size={16} /> },
+  { name: "Scikit-learn", category: "ML Modeling", icon: <Brain size={16} /> },
+  { name: "InsightFace", category: "Computer Vision", icon: <Bot size={16} /> },
+  { name: "Swagger/OpenAPI", category: "API Docs", icon: <Lock size={16} /> },
+  { name: "n8n", category: "Automation", icon: <Workflow size={16} /> },
   { name: "Git / GitHub", category: "Version Control", icon: <GitBranch size={16} /> },
-  { name: "Vercel & Render", category: "Cloud Deploy", icon: <Globe size={16} /> },
+  { name: "Vercel & Render", category: "Deployment", icon: <Globe size={16} /> },
 ];
 
 export default function LogoCloudMarquee({
   badge = "04 / Technical Stack",
-  title = "Built with technologies that power",
-  italicWord = "production.",
-  description = "Core languages, machine learning toolchains, decoupled backend services, and cloud infrastructure used across my deployed projects.",
+  title = "Tools I build and ship",
+  italicWord = "with.",
+  description = "Core languages, web frameworks, databases, and ML libraries used across my internships, coursework, and projects.",
   data = PORTFOLIO_TECH_ROW_1,
   secondaryData = PORTFOLIO_TECH_ROW_2,
   className,
@@ -83,7 +79,7 @@ export default function LogoCloudMarquee({
   return (
     <section
       className={cn(
-        "relative w-full overflow-hidden py-14 md:py-20 bg-[#fbfaf7]",
+        "relative w-full overflow-hidden py-14 md:py-20 bg-transparent",
         className
       )}
     >

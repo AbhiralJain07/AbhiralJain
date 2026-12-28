@@ -1,37 +1,36 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import SectionHeader from "@/components/SectionHeader";
-import MetricsGrid from "@/components/MetricsGrid";
-import CategoryFilter from "@/components/CategoryFilter";
-import ExperienceCard from "@/components/ExperienceCard";
-import ProjectCard from "@/components/ProjectCard";
-import CardsRotateSlider from "@/components/ui/cards-rotate-slider";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { getProjects, getExperiences, Project, Experience } from "@/lib/data";
-import { PROJECT_CATEGORIES } from "@/lib/constants";
+import SectionHeader from "@/components/SectionHeader";
+import MetricsGrid from "@/components/MetricsGrid";
+import DepthExperience from "@/components/DepthExperience";
+import ProjectsShowcase from "@/components/ProjectsShowcase";
+import {
+  getExperiences,
+  getProjects,
+  type Experience,
+  type Project,
+} from "@/lib/data";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 export default function ExperienceProjectsPage() {
-  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [experiences, setExperiences] = useState<Experience[]>(() =>
+    getExperiences()
+  );
   const [projects, setProjects] = useState<Project[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
   const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    async function loadData() {
-      const [exps, projs] = await Promise.all([getExperiences(), getProjects()]);
-      setExperiences(exps);
-      setProjects(projs);
-    }
-    loadData();
+    setExperiences(getExperiences());
+    setProjects(getProjects());
   }, []);
 
   useEffect(() => {
@@ -46,19 +45,8 @@ export default function ExperienceProjectsPage() {
     return () => ctx.revert();
   }, []);
 
-  const filteredProjects =
-    selectedCategory === "All"
-      ? projects
-      : projects.filter(
-          (p) =>
-            p.category === selectedCategory ||
-            p.technologies?.some((t) =>
-              t.toLowerCase().includes(selectedCategory.toLowerCase())
-            )
-        );
-
   return (
-    <main className="min-h-screen bg-[#fbfaf7] text-[#121212] pt-32 md:pt-40 pb-24">
+    <main className="min-h-screen bg-transparent text-[#121212] pt-32 md:pt-40 pb-24">
       <section ref={headerRef} className="max-w-[1272px] mx-auto px-6 md:px-14 mb-20">
         <SectionHeader
           className="page-header-anim"
@@ -69,7 +57,7 @@ export default function ExperienceProjectsPage() {
               <span className="italic font-normal block">featured projects.</span>
             </h1>
           }
-          subtitle="A comprehensive look at my roles at EvolVIT, WeWin, and DataTrack, paired with production-grade systems built with sub-200ms inference and full-stack rigor."
+          subtitle="An overview of my roles at EvolVIT, WeWin Engineering, and DataTrack, paired with full-stack and applied machine learning projects."
           actions={
             <div className="flex flex-wrap items-center gap-2.5">
               <a
@@ -95,71 +83,30 @@ export default function ExperienceProjectsPage() {
 
       <section
         id="experience-section"
-        className="w-full border-t border-[#e8e6e0] bg-[#fbfaf7]"
+        className="w-full border-t border-[#e8e6e0] bg-transparent pt-16 md:pt-20"
       >
-        <CardsRotateSlider
-          resetKey={`exp-page-${experiences.length}`}
-          footerLabel="Scroll to rotate experience"
-          cardClassName="w-[310px] sm:w-[340px] md:w-[365px]"
-          trackPaddingClassName="pl-[calc(50vw-182px)] pr-[calc(50vw-182px)] max-md:pl-[calc(50vw-170px)] max-md:pr-[calc(50vw-170px)] max-sm:pl-[calc(50vw-155px)] max-sm:pr-[calc(50vw-155px)]"
-          rotationAmount={0.9}
-          verticalDrift={0.85}
-          perspective={1200}
-          header={
-            <SectionHeader
-              badge="Career & Leadership"
-              title={
-                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
-                  Work <span className="italic font-normal">experience.</span>
-                </h2>
-              }
-              subtitle="Direct industry internships, software engineering responsibilities, and leadership roles."
-            />
-          }
-          items={experiences.map((exp, idx) => (
-            <ExperienceCard
-              key={exp.id}
-              experience={exp}
-              index={idx}
-              totalCount={experiences.length}
-              compact
-            />
-          ))}
-        />
+        <div className="max-w-[1272px] mx-auto px-6 md:px-14 pb-8">
+          <SectionHeader
+            badge="Career & Leadership"
+            title={
+              <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
+                Work <span className="italic font-normal">experience.</span>
+              </h2>
+            }
+            subtitle="Direct industry internships, software engineering responsibilities, and leadership roles."
+          />
+        </div>
+        <DepthExperience items={experiences} />
       </section>
 
       <section
         id="projects-section"
-        className="w-full border-t border-[#e8e6e0] bg-[#fbfaf7]"
+        className="w-full border-t border-[#e8e6e0] bg-transparent"
       >
-        <CardsRotateSlider
-          resetKey={`proj-page-${selectedCategory}-${filteredProjects.length}`}
-          footerLabel="Scroll to rotate projects"
-          cardClassName="w-[300px] sm:w-[330px] md:w-[355px]"
-          trackPaddingClassName="pl-[calc(50vw-178px)] pr-[calc(50vw-178px)] max-md:pl-[calc(50vw-165px)] max-md:pr-[calc(50vw-165px)] max-sm:pl-[calc(50vw-150px)] max-sm:pr-[calc(50vw-150px)]"
-          rotationAmount={0.9}
-          verticalDrift={0.9}
-          perspective={1200}
-          header={
-            <SectionHeader
-              badge="Production Implementations"
-              title={
-                <h2 className="text-3xl sm:text-4xl md:text-[46px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
-                  Featured <span className="italic font-normal">projects.</span>
-                </h2>
-              }
-              actions={
-                <CategoryFilter
-                  categories={PROJECT_CATEGORIES as unknown as string[]}
-                  selected={selectedCategory}
-                  onSelect={setSelectedCategory}
-                />
-              }
-            />
-          }
-          items={filteredProjects.map((proj) => (
-            <ProjectCard key={proj.id} project={proj} compact />
-          ))}
+        <ProjectsShowcase
+          projects={projects}
+          badge="Selected Projects"
+          resetKeyPrefix="proj-page"
         />
       </section>
 

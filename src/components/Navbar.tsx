@@ -4,21 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
-
-interface NavItem {
-  label: string;
-  href: string;
-  sectionId: string;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { label: "Home", href: "/#top", sectionId: "top" },
-  { label: "About", href: "/#about", sectionId: "about" },
-  { label: "Experience", href: "/#experience", sectionId: "experience" },
-  { label: "Projects", href: "/#projects", sectionId: "projects" },
-  { label: "Skills", href: "/#skills", sectionId: "skills" },
-  { label: "Contact", href: "/#contact", sectionId: "contact" },
-];
+import { NAV_LINKS, SITE_CONFIG, type NavLink } from "@/lib/site-config";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -45,7 +31,7 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!isHome) return;
-    const ids = NAV_ITEMS.map((item) => item.sectionId);
+    const ids = NAV_LINKS.map((item) => item.sectionId);
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -74,7 +60,7 @@ export default function Navbar() {
     setMenuOpen(false);
   }, [pathname]);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: NavLink) => {
     if (!isHome) return;
     const target = document.getElementById(item.sectionId);
     if (!target) return;
@@ -85,7 +71,7 @@ export default function Navbar() {
     window.history.replaceState(null, "", `#${item.sectionId}`);
   };
 
-  const isActive = (item: NavItem) => {
+  const isActive = (item: NavLink) => {
     if (isHome) return activeSection === item.sectionId;
     if (item.sectionId === "projects" && pathname.startsWith("/projects/")) return true;
     return false;
@@ -119,7 +105,7 @@ export default function Navbar() {
           className="font-sans text-[22px] font-semibold tracking-[-0.035em] leading-7 text-[#111] hover:opacity-80 transition-opacity"
           aria-label="Abhiral Jain - Home"
         >
-          Abhiral
+          {SITE_CONFIG.brand}
           <sup className="text-[10px] font-medium align-top relative -top-[1px] ml-[1px]">°</sup>
         </Link>
 
@@ -128,7 +114,7 @@ export default function Navbar() {
           aria-label="Primary navigation"
           className="hidden md:inline-flex items-center h-[38px] rounded-[19px] bg-[#fbfaf7] shadow-[inset_0_0_0_1px_#ebe9e4,0_1px_2px_rgba(0,0,0,0.03)] px-1 gap-0.5"
         >
-          {NAV_ITEMS.map((item) => {
+          {NAV_LINKS.map((item) => {
             const active = isActive(item);
             return (
               <Link
@@ -150,10 +136,10 @@ export default function Navbar() {
         {/* Right Resume CTA matching OrbitHero */}
         <div className="hidden md:flex items-center gap-2">
           <a
-            href="/Abhiral_Jain_Resume.pdf"
+            href={SITE_CONFIG.resume.path}
             target="_blank"
             rel="noopener noreferrer"
-            download="Abhiral_Jain_Resume.pdf"
+            download={SITE_CONFIG.resume.filename}
             className="h-[38px] px-5 rounded-[19px] bg-[#151515] hover:bg-[#262626] text-white inline-flex items-center justify-center gap-1.5 text-[13.5px] font-medium tracking-[-0.01em] transition-colors group"
           >
             <span>Resume</span>
@@ -167,10 +153,10 @@ export default function Navbar() {
         {/* Mobile Controls */}
         <div className="md:hidden flex items-center gap-2">
           <a
-            href="/Abhiral_Jain_Resume.pdf"
+            href={SITE_CONFIG.resume.path}
             target="_blank"
             rel="noopener noreferrer"
-            download="Abhiral_Jain_Resume.pdf"
+            download={SITE_CONFIG.resume.filename}
             className="text-xs px-3.5 py-1.5 rounded-full bg-[#151515] text-white flex items-center gap-1 font-medium"
           >
             <span>Resume</span>
@@ -193,7 +179,7 @@ export default function Navbar() {
             Navigation
           </div>
 
-          {NAV_ITEMS.map((item, idx) => {
+          {NAV_LINKS.map((item, idx) => {
             const active = isActive(item);
             return (
               <Link

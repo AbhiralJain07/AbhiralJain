@@ -431,20 +431,20 @@ export function ProcessStepper({
   return (
     <section
       ref={rootRef}
-      className={`ps-root relative w-full bg-background text-foreground ${className}`}
+      className={`ps-root relative w-full bg-transparent font-sans text-foreground ${className}`}
       style={
         {
           height: `calc(100svh + ${(n - 1) * stepLength}svh)`,
           "--ps-k": Math.max(0.25, drawSpeed),
-          fontFamily: '"DM Sans Variable","DM Sans",ui-sans-serif,system-ui,sans-serif',
         } as CSSProperties
       }
     >
       <style>{FONTS + CSS}</style>
       <div className="sticky top-0 grid h-[100svh] content-center overflow-x-clip px-5 py-6">
         <div className="mx-auto grid w-full max-w-[1080px] grid-cols-[minmax(0,1fr)] justify-items-center">
-          <h2 className="max-w-[30em] text-center text-[clamp(28px,1.5vw+22px,40px)] font-normal leading-[1.15] tracking-[-0.015em]">
-            <span className="text-foreground">{heading}</span> <span className="text-muted-foreground">{headingMuted}</span>
+          <h2 className="max-w-[30em] text-center font-display text-[clamp(32px,3vw,46px)] font-medium leading-[1.04] tracking-[-0.035em]">
+            <span className="text-foreground">{heading}</span>{" "}
+            <span className="italic font-normal text-muted-foreground">{headingMuted}</span>
           </h2>
 
           <div ref={trackRef} className="relative mt-10 h-[52px] w-full max-w-[880px] rounded-[28px] bg-muted [.is-compact_&]:mt-[88px]">
@@ -532,7 +532,7 @@ export function ProcessStepper({
                     {i + 1}
                   </span>
                   <div className="w-full space-y-3">
-                    <h3 className="text-[20px] font-medium leading-[1.25] tracking-[-0.015em] text-foreground">
+                    <h3 className="font-display text-[28px] font-medium leading-[1.12] tracking-[-0.025em] text-foreground">
                       <Words text={s.title} />
                     </h3>
                     {s.description ? (

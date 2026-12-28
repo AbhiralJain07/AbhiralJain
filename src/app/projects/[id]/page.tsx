@@ -47,7 +47,7 @@ export default function ProjectDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#fbfaf7] flex flex-col justify-center items-center text-sm text-[#787773]">
+      <div className="min-h-screen bg-transparent flex flex-col justify-center items-center text-sm text-[#787773]">
         Loading case study…
       </div>
     );
@@ -55,7 +55,7 @@ export default function ProjectDetail() {
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-[#fbfaf7] flex flex-col justify-center items-center px-6 text-center">
+      <div className="min-h-screen bg-transparent flex flex-col justify-center items-center px-6 text-center">
         <h1 className="text-4xl font-display font-medium mb-3 text-[#121212]">Project not found</h1>
         <p className="text-sm text-[#787773] mb-8 max-w-sm">
           The project you are looking for does not exist or has been relocated.
@@ -79,7 +79,7 @@ export default function ProjectDetail() {
   const caseStudy = project.case_study;
 
   return (
-    <main className="min-h-screen bg-[#fbfaf7] text-[#121212] pt-32 md:pt-40 pb-24 relative overflow-hidden">
+    <main className="min-h-screen bg-transparent text-[#121212] pt-32 md:pt-40 pb-24 relative overflow-hidden">
       <div className="max-w-[1272px] mx-auto px-6 md:px-14 mb-10 flex items-center justify-between">
         <Link
           href="/experience-projects"
@@ -126,7 +126,7 @@ export default function ProjectDetail() {
                 rel="noreferrer"
                 className="inline-flex items-center space-x-2 px-7 py-3 rounded-full bg-[#141414] hover:bg-[#262626] text-white text-sm font-medium transition-colors shadow-[0_10px_24px_-12px_rgba(0,0,0,0.45)]"
               >
-                <span>Launch live system</span>
+                <span>Open live demo</span>
                 <ExternalLink size={14} />
               </a>
             )}
@@ -202,7 +202,7 @@ export default function ProjectDetail() {
               Test the 11-parameter <span className="italic font-normal">risk model live.</span>
             </h2>
             <p className="text-sm text-[#787773] max-w-2xl">
-              Interact with the live simulator below. Parameters compute risk tiers, confidence vectors, and factor attributions in real time.
+              Try the 11-parameter simulator below. Requests proxy to the Render deployment and fall back to a local heuristic estimate while the free-tier container wakes up.
             </p>
             <CrashRiskSimulator />
           </div>
@@ -216,7 +216,7 @@ export default function ProjectDetail() {
             </div>
             <div className="space-y-3">
               <h2 className="text-3xl sm:text-5xl font-display font-medium tracking-[-0.03em] text-[#121212]">
-                Decoupled <span className="italic font-normal">microservice architecture.</span>
+                System <span className="italic font-normal">architecture &amp; flow.</span>
               </h2>
               <p className="text-base text-[#5c5b57] max-w-3xl leading-relaxed">
                 {caseStudy.architecture_overview}
@@ -318,10 +318,10 @@ export default function ProjectDetail() {
           <div className="reveal-item space-y-7 pt-8 border-t border-[#e8e6e0]">
             <div className="flex items-center space-x-2 text-[#787773] text-xs font-medium tracking-[0.06em] uppercase">
               <CheckCircle2 size={14} />
-              <span>04 / Results &amp; Telemetry</span>
+              <span>04 / Key Highlights</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-display font-medium tracking-[-0.03em] text-[#121212]">
-              Performance <span className="italic font-normal">&amp; impact.</span>
+              Implementation <span className="italic font-normal">&amp; scope.</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

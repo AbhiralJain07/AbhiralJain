@@ -1,5 +1,5 @@
 import React from "react";
-import { Users, Award, Cpu, ShieldCheck, LucideIcon } from "lucide-react";
+import { Briefcase, FolderGit2, GraduationCap, Workflow, LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface MetricItem {
@@ -10,10 +10,10 @@ export interface MetricItem {
 }
 
 export const DEFAULT_METRICS: MetricItem[] = [
-  { id: "peers", icon: Users, value: "50+", label: "Peers Mentored / Placed" },
-  { id: "club", icon: Award, value: "100th", label: "Official University Club" },
-  { id: "latency", icon: Cpu, value: "<200ms", label: "ML Inference Latency" },
-  { id: "reliability", icon: ShieldCheck, value: "99.9%", label: "DPDP / Reliability Standard" },
+  { id: "internships", icon: Briefcase, value: "2", label: "Software Internships" },
+  { id: "projects", icon: FolderGit2, value: "3", label: "Featured Projects" },
+  { id: "apis", icon: Workflow, value: "5+", label: "APIs Automated with n8n" },
+  { id: "grad", icon: GraduationCap, value: "2028", label: "B.Tech CSE (AI & ML)" },
 ];
 
 interface MetricsGridProps {

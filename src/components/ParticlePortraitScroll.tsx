@@ -610,7 +610,7 @@ export default function ParticlePortraitScroll() {
     <section
       id="portrait"
       ref={runwayRef}
-      className={`relative w-full bg-[#fbfaf7] ${reduced ? "h-screen" : "h-[260vh]"}`}
+      className={`relative w-full bg-transparent ${reduced ? "h-screen" : "h-[260vh]"}`}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
         {/* Soft paper vignette backdrop */}
@@ -619,7 +619,7 @@ export default function ParticlePortraitScroll() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 50% 48%, rgba(255,255,255,0.65) 0%, rgba(251,250,247,0.92) 56%, rgba(244,242,236,1) 100%)",
+              "radial-gradient(circle at 50% 48%, rgba(255,255,255,0.28) 0%, rgba(251,250,247,0.18) 58%, rgba(244,242,236,0.32) 100%)",
           }}
         />
 
@@ -666,7 +666,7 @@ export default function ParticlePortraitScroll() {
               Abhiral Jain
             </div>
             <div className="text-2xl sm:text-3xl font-display font-medium tracking-[-0.03em] text-[#121212]">
-              AI/ML Engineer <span className="italic font-normal">&amp; Full-Stack Dev.</span>
+              Full-Stack <span className="italic font-normal">&amp; ML Developer.</span>
             </div>
           </div>
           <div className="text-center md:text-right text-xs text-[#787773] leading-relaxed">
