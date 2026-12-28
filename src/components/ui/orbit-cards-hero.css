@@ -1,5 +1,5 @@
 :where(.oh *){box-sizing:border-box;margin:0;padding:0}
-.oh{position:relative;width:100%;height:calc(981px * var(--oh-s,1));overflow:hidden;background:#fbfaf7}
+.oh{position:relative;width:100%;height:calc(981px * var(--oh-s,1));overflow:hidden;background:transparent}
 .oh .oh-stage{position:absolute;left:0;top:0;width:1440px;height:981px;transform:scale(var(--oh-s,1));transform-origin:0 0;font-family:"Orbit Inter",Inter,system-ui,sans-serif;color:#111;-webkit-font-smoothing:antialiased;line-height:normal;letter-spacing:normal;text-align:left;font-weight:400}
 .oh a{color:inherit;text-decoration:none}
 .oh .abs{position:absolute}
@@ -88,7 +88,7 @@
 .oh .calm{left:1270px;top:810px;font-size:15.8px;line-height:19px;color:#787773;letter-spacing:-.01em}
 
 /* subtle bottom transition into dark sections */
-.oh-fade{position:absolute;left:0;right:0;bottom:0;height:68px;background:linear-gradient(to bottom,rgba(251,250,247,0),rgba(251,250,247,1));pointer-events:none;z-index:2}
+.oh-fade{position:absolute;left:0;right:0;bottom:0;height:68px;background:linear-gradient(to bottom,rgba(251,250,247,0),rgba(251,250,247,0.35));pointer-events:none;z-index:2}
 
 /* motion */
 @keyframes oh-rise{from{opacity:0;translate:0 18px;filter:blur(12px)}to{opacity:1;translate:0 0;filter:blur(0)}}

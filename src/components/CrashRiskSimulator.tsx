@@ -192,11 +192,11 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
                 CrashRisk Simulator
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
-                Live model
+                Interactive demo
               </span>
             </div>
             <p className="text-[11px] text-[#787773]">
-              Gradient Boosting (300 Trees) · 11 Cross-Domain Parameters
+              Gradient Boosting Classifier · 11 Input Parameters
             </p>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
           {result?.render_warming_up && (
             <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] flex items-center gap-1.5">
               <RefreshCw size={11} className="animate-spin" />
-              <span>Cloud warming up · Local model active</span>
+              <span>Render cold start · Local fallback active</span>
             </span>
           )}
 
@@ -544,7 +544,7 @@ export default function CrashRiskSimulator({ compact = false }: { compact?: bool
               <div className="pt-3 border-t border-[#e6e4de] flex items-center justify-between text-[11px] text-[#787773]">
                 <span className="flex items-center gap-1 text-emerald-700 font-medium">
                   <ShieldCheck size={12} />
-                  83.15% Test Accuracy
+                  4-Tier Classification
                 </span>
                 <a
                   href="https://crashrisk.onrender.com"

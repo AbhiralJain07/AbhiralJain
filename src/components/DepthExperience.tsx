@@ -215,10 +215,10 @@ function DepthFlightStage({ items, className }: DepthFlightStageProps) {
     <section
       ref={outerRef}
       aria-label="Work experience"
-      className={cn("relative w-full bg-[#fafaf7]", className)}
+      className={cn("relative w-full bg-transparent", className)}
       style={{ height: `${items.length * 100}vh` }}
     >
-      <div className="sticky top-0 flex h-screen w-full flex-col justify-center overflow-hidden bg-[#fafaf7] px-6 py-12">
+      <div className="sticky top-0 flex h-screen w-full flex-col justify-center overflow-hidden bg-transparent px-6 py-12">
         <div
           className="relative flex w-full flex-1 items-center justify-center"
           style={{ perspective: `${PERSPECTIVE_PX}px` }}
@@ -286,7 +286,7 @@ export function DepthExperience({ items, className }: DepthExperienceProps) {
     return (
       <section
         aria-label="Work experience"
-        className={cn("w-full bg-[#fafaf7] px-6 py-16", className)}
+        className={cn("w-full bg-transparent px-6 py-16", className)}
       >
         <div className="mx-auto flex w-full max-w-[448px] flex-col gap-6">
           {items.map((item, index) => (

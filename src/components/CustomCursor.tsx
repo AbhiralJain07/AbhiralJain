@@ -1,189 +1,196 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
+import React, { useEffect, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
+
+const SPRING_CONFIG = { stiffness: 480, damping: 42, bounce: 0 };
+
+function resolveCursorLabel(target: HTMLElement | null): {
+  label: string;
+  interactive: boolean;
+} {
+  if (!target) return { label: "", interactive: false };
+
+  const customCursorEl = target.closest("[data-cursor]");
+  if (customCursorEl) {
+    const text = customCursorEl.getAttribute("data-cursor") || "VIEW";
+    return { label: text, interactive: true };
+  }
+
+  const pdfLink = target.closest('a[href$=".pdf"], a[download]');
+  if (pdfLink) {
+    return { label: "PDF", interactive: true };
+  }
+
+  const externalLink = target.closest('a[target="_blank"]');
+  if (externalLink) {
+    return { label: "OPEN", interactive: true };
+  }
+
+  const field = target.closest("input, textarea, select");
+  if (field) {
+    return { label: "TYPE", interactive: true };
+  }
+
+  const clickable = target.closest(
+    "a, button, [role='button'], [data-hover]"
+  );
+  if (clickable) {
+    return { label: "CLICK", interactive: true };
+  }
+
+  return { label: "", interactive: false };
+}
 
 export default function CustomCursor() {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const [cursorText, setCursorText] = useState("");
+  const [enabled, setEnabled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [isMobile, setIsMobile] = useState(true);
+  const [isPressed, setIsPressed] = useState(false);
+  const [isInteractive, setIsInteractive] = useState(false);
+  const [label, setLabel] = useState("");
 
-  const inkColor = "#141414";
+  const cursorX = useMotionValue(-100);
+  const cursorY = useMotionValue(-100);
+
+  const followX = useSpring(cursorX, SPRING_CONFIG);
+  const followY = useSpring(cursorY, SPRING_CONFIG);
 
   useEffect(() => {
-    const checkDevice = () => {
-      setIsMobile(window.matchMedia("(pointer: coarse)").matches);
+    const pointerQuery = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    );
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const update = () => {
+      setEnabled(pointerQuery.matches && !motionQuery.matches);
     };
 
-    checkDevice();
-    window.addEventListener("resize", checkDevice);
-
-    if (isMobile) return () => window.removeEventListener("resize", checkDevice);
-
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
-
-    gsap.set(dot, { xPercent: -50, yPercent: -50, scale: 1 });
-    gsap.set(ring, { xPercent: -50, yPercent: -50, scale: 1 });
-
-    const dotX = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power3.out" });
-    const dotY = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power3.out" });
-    const ringX = gsap.quickTo(ring, "x", { duration: 0.25, ease: "power3.out" });
-    const ringY = gsap.quickTo(ring, "y", { duration: 0.25, ease: "power3.out" });
-
-    let hasMoved = false;
-
-    const onMouseMove = (e: MouseEvent) => {
-      if (!hasMoved) {
-        setIsVisible(true);
-        hasMoved = true;
-      }
-      dotX(e.clientX);
-      dotY(e.clientY);
-      ringX(e.clientX);
-      ringY(e.clientY);
-    };
-
-    const onMouseLeave = () => setIsVisible(false);
-    const onMouseEnter = () => setIsVisible(true);
-
-    window.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseleave", onMouseLeave);
-    document.addEventListener("mouseenter", onMouseEnter);
-
-    const onMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (!target) return;
-
-      const interactive = target.closest(
-        "a, button, select, input, textarea, [role='button'], [data-hover]"
-      );
-      const projectCard = target.closest("[data-cursor]");
-
-      if (projectCard) {
-        const text = projectCard.getAttribute("data-cursor") || "VIEW";
-        setCursorText(text);
-        gsap.to(ring, {
-          width: 78,
-          height: 78,
-          backgroundColor: "#141414",
-          borderColor: inkColor,
-          borderWidth: "1px",
-          duration: 0.28,
-          ease: "power2.out",
-        });
-        gsap.to(dot, { scale: 0, duration: 0.18 });
-      } else if (interactive) {
-        gsap.to(ring, {
-          scale: 1.55,
-          borderColor: "rgba(20, 20, 20, 0.45)",
-          backgroundColor: "rgba(20, 20, 20, 0.05)",
-          borderWidth: "1px",
-          duration: 0.28,
-          ease: "power2.out",
-        });
-        gsap.to(dot, { scale: 0.5, backgroundColor: inkColor, duration: 0.18 });
-      }
-    };
-
-    const onMouseOut = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (!target) return;
-
-      const leavingInteractive = target.closest(
-        "a, button, select, input, textarea, [role='button'], [data-hover]"
-      );
-      const leavingProject = target.closest("[data-cursor]");
-      const nextTarget = e.relatedTarget as HTMLElement;
-      const enteringInteractive = nextTarget?.closest(
-        "a, button, select, input, textarea, [role='button'], [data-hover]"
-      );
-      const enteringProject = nextTarget?.closest("[data-cursor]");
-
-      if (leavingProject && !enteringProject) {
-        setCursorText("");
-        gsap.to(ring, {
-          width: 30,
-          height: 30,
-          scale: 1,
-          backgroundColor: "transparent",
-          borderColor: "rgba(20, 20, 20, 0.28)",
-          borderWidth: "1.25px",
-          duration: 0.28,
-          ease: "power2.out",
-        });
-        gsap.to(dot, { scale: 1, backgroundColor: inkColor, duration: 0.18 });
-      }
-
-      if (leavingInteractive && !enteringInteractive && !enteringProject) {
-        gsap.to(ring, {
-          scale: 1,
-          width: 30,
-          height: 30,
-          backgroundColor: "transparent",
-          borderColor: "rgba(20, 20, 20, 0.28)",
-          borderWidth: "1.25px",
-          duration: 0.28,
-          ease: "power2.out",
-        });
-        gsap.to(dot, { scale: 1, backgroundColor: inkColor, duration: 0.18 });
-      }
-    };
-
-    const onMouseDown = () => {
-      gsap.to(ring, { scale: 0.85, duration: 0.14 });
-      gsap.to(dot, { scale: 1.35, duration: 0.14 });
-    };
-
-    const onMouseUp = () => {
-      gsap.to(ring, { scale: 1, duration: 0.18 });
-      gsap.to(dot, { scale: 1, duration: 0.18 });
-    };
-
-    document.addEventListener("mouseover", onMouseOver);
-    document.addEventListener("mouseout", onMouseOut);
-    window.addEventListener("mousedown", onMouseDown);
-    window.addEventListener("mouseup", onMouseUp);
+    update();
+    pointerQuery.addEventListener("change", update);
+    motionQuery.addEventListener("change", update);
 
     return () => {
-      window.removeEventListener("resize", checkDevice);
-      window.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseleave", onMouseLeave);
-      document.removeEventListener("mouseenter", onMouseEnter);
-      document.removeEventListener("mouseover", onMouseOver);
-      document.removeEventListener("mouseout", onMouseOut);
-      window.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("mouseup", onMouseUp);
+      pointerQuery.removeEventListener("change", update);
+      motionQuery.removeEventListener("change", update);
     };
-  }, [isMobile]);
+  }, []);
 
-  if (isMobile) return null;
+  useEffect(() => {
+    if (!enabled) return;
+
+    let visible = false;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      cursorX.set(e.clientX);
+      cursorY.set(e.clientY);
+      if (!visible) {
+        visible = true;
+        setIsVisible(true);
+      }
+    };
+
+    const handleMouseOver = (e: MouseEvent) => {
+      const next = resolveCursorLabel(e.target as HTMLElement | null);
+      setLabel(next.label);
+      setIsInteractive(next.interactive);
+    };
+
+    const handleMouseLeave = () => {
+      visible = false;
+      setIsVisible(false);
+      setLabel("");
+      setIsInteractive(false);
+    };
+
+    const handleMouseEnter = () => {
+      visible = true;
+      setIsVisible(true);
+    };
+
+    const handleMouseDown = () => setIsPressed(true);
+    const handleMouseUp = () => setIsPressed(false);
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.addEventListener("mouseover", handleMouseOver, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("mouseenter", handleMouseEnter);
+    window.addEventListener("mousedown", handleMouseDown);
+    window.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseover", handleMouseOver);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      document.removeEventListener("mouseenter", handleMouseEnter);
+      window.removeEventListener("mousedown", handleMouseDown);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [enabled, cursorX, cursorY]);
+
+  if (!enabled) return null;
 
   return (
     <div
-      className={`fixed inset-0 pointer-events-none z-[9999] transition-opacity duration-300 ${
-        isVisible ? "opacity-100" : "opacity-0"
-      }`}
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none z-[9999] overflow-hidden"
     >
-      <div
-        ref={ringRef}
-        className="fixed top-0 left-0 w-[30px] h-[30px] rounded-full border border-[#141414]/30 pointer-events-none flex items-center justify-center overflow-hidden transition-[background-color,border-color] duration-300"
-        style={{ willChange: "transform, width, height" }}
-      >
-        {cursorText && (
-          <span className="text-[10px] font-medium tracking-widest text-[#fbfaf7] select-none uppercase font-sans">
-            {cursorText}
-          </span>
+      {/* Pointer arrow synced directly to viewport coordinates */}
+      <AnimatePresence>
+        {isVisible && (
+          <motion.div
+            key="cursor-pointer"
+            data-slot="cursor"
+            className="fixed top-0 left-0 pointer-events-none will-change-transform"
+            style={{ x: cursorX, y: cursorY, transformOrigin: "top left" }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{
+              scale: isPressed ? 0.82 : isInteractive ? 1.12 : 1,
+              opacity: 1,
+            }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 520, damping: 32 }}
+          >
+            <svg
+              className="size-6 -translate-x-[2px] -translate-y-[2px] drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)]"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 40 40"
+            >
+              <path
+                fill="#141414"
+                stroke="#fbfaf7"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+                d="M1.8 4.4 7 36.2c.3 1.8 2.6 2.3 3.6.8l3.9-5.7c1.7-2.5 4.5-4.1 7.5-4.3l6.9-.5c1.8-.1 2.5-2.4 1.1-3.5L5 2.5c-1.4-1.1-3.5 0-3.3 1.9Z"
+              />
+            </svg>
+          </motion.div>
         )}
-      </div>
-      <div
-        ref={dotRef}
-        className="fixed top-0 left-0 w-[7px] h-[7px] rounded-full pointer-events-none bg-[#141414]"
-        style={{ willChange: "transform" }}
-      />
+      </AnimatePresence>
+
+      {/* Spring-following contextual pill */}
+      <AnimatePresence>
+        {isVisible && label && (
+          <motion.div
+            key="cursor-follow"
+            data-slot="cursor-follow"
+            className="fixed top-0 left-0 pointer-events-none will-change-transform"
+            style={{ x: followX, y: followY }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: isPressed ? 0.92 : 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 500, damping: 35 }}
+          >
+            <div className="translate-x-5 translate-y-5 rounded-full bg-[#141414] px-3 py-1 text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#fbfaf7] shadow-[0_8px_20px_-6px_rgba(20,20,20,0.45)] ring-1 ring-[#fbfaf7]/20 whitespace-nowrap font-sans">
+              {label}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

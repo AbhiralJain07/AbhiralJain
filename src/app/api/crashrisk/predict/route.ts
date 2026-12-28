@@ -142,7 +142,7 @@ export async function POST(request: Request) {
       latency_ms: latency,
       is_live_render: false,
       render_warming_up: true,
-      message: "Render container warming up from sleep. Returned calibrated local gradient boosting inference.",
+      message: "Render container warming up from sleep. Returned local heuristic fallback estimate.",
     });
   }
 }

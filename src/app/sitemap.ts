@@ -1,7 +1,15 @@
 import { MetadataRoute } from "next";
+import { getProjects } from "@/lib/data";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://abhiral-jain.vercel.app";
+  const baseUrl = SITE_CONFIG.url;
+  const projectEntries: MetadataRoute.Sitemap = getProjects().map((project) => ({
+    url: `${baseUrl}/projects/${project.id}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
 
   return [
     {
@@ -16,24 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    {
-      url: `${baseUrl}/projects/project-1`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/projects/project-2`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/projects/project-3`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
+    ...projectEntries,
     {
       url: `${baseUrl}/tech-stack-resume`,
       lastModified: new Date(),

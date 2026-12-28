@@ -21,17 +21,17 @@ type Panel = [number, number, number, number, string, PanelExtra?];
 
 // [angle, arc, y, height, kind, extra]
 const DEFAULT_PANELS: Panel[] = [
-  [-18.1, 33.5, -34.3, 84.2, "card", ["ic-g", "ML Models", "Sub-200ms inference.", ASSETS.crashrisk]],
-  [-4.9, 29.2, 102, 74.5, "card", ["ic-p", "Atithi VMS", "DPDP 2023 compliant."]],
-  [47.3, 38.9, 43.6, 74.1, "card", ["ic-o", "Systems", "Decoupled microservices."]],
+  [-18.1, 33.5, -34.3, 84.2, "card", ["ic-g", "ML Models", "Gradient boosting.", ASSETS.crashrisk]],
+  [-4.9, 29.2, 102, 74.5, "card", ["ic-p", "Atithi VMS", "Multi-tenant RBAC."]],
+  [47.3, 38.9, 43.6, 74.1, "card", ["ic-o", "Systems", "Clean Architecture."]],
   [-41.5, 29.6, 86.4, 89.7, "tile", ASSETS.atithi],
   [44.3, 29, 157.6, 75.6, "tile", ASSETS.crashrisk],
-  [-103.8, 24, -30, 92, "card", ["ic-b", "FlowSync", "Event-driven pipelines."]],
+  [-103.8, 24, -30, 92, "card", ["ic-b", "ITSM App", "SLA & ticket tracking."]],
   [112.6, 20.8, -22, 90, "drk"],
   [-105.2, 21, 90.9, 73, "tile", ASSETS.itsm],
   [-127.3, 16, 72.5, 78, "glass"],
-  [115.5, 25, 120, 70, "card", ["ic-k", "EvolVIT", "Lead researcher & dev."]],
-  [150, 22, -30, 92, "card", ["ic-t", "Full-Stack", "Next.js & WebGL UI."]],
+  [115.5, 25, 120, 70, "card", ["ic-k", "EvolVIT", "President."]],
+  [150, 22, -30, 92, "card", ["ic-t", "Full-Stack", "Next.js & TypeScript."]],
   [178, 26, 70, 84, "tile", ASSETS.atithi],
   [-150, 22, -25, 100, "glass"],
   [-175, 18, 150, 50, "glass"],
@@ -110,22 +110,22 @@ export function OrbitHero({
   navItems = DEFAULT_NAV,
   topCtaLabel = "Resume",
   topCtaHref = "/Abhiral_Jain_Resume.pdf",
-  titleLine1 = "Intelligent systems",
-  titleLine2 = "built for real impact.",
-  subtitle = "AI/ML Engineer & Full-Stack Developer building sub-200ms ML inference,\ndecoupled microservices, and high-performance interfaces.",
+  titleLine1 = "Abhiral Jain",
+  titleLine2 = "Full-Stack & ML Developer",
+  subtitle = "B.Tech CSE (AI & ML) student building full-stack web apps,\nAPI automation workflows, and applied machine learning projects.",
   primaryCta = "View my work",
   primaryCtaHref = "#projects",
   secondaryCta = "Resume PDF",
   secondaryCtaHref = "/Abhiral_Jain_Resume.pdf",
   portraitSrc = "/projects/abhiral-orbit-cutout.png",
   portraitAlt = "Abhiral Jain",
-  badgeText = "AI/ML ENGINEER • FULL-STACK DEV —",
-  leftCardTitle = "Sub-200ms\nML inference.",
-  leftCardBody = "Production models,\nreal-time APIs.",
-  rightCardTitle = "EvolVIT\nLead Researcher.",
-  rightCardBody = "Mentoring devs &\nshipping at scale.",
-  bottomLeftText = "Open for engineering\n& research roles.",
-  bottomRightText = "Clean code.\nReal scale.",
+  badgeText = "FULL-STACK DEV • APPLIED ML —",
+  leftCardTitle = "Applied ML\n& Risk Models.",
+  leftCardBody = "Gradient boosting &\ninteractive demos.",
+  rightCardTitle = "EvolVIT\nPresident.",
+  rightCardBody = "Strategic direction,\nevents & collaborations.",
+  bottomLeftText = "Open to SDE & ML\ninternship / placement roles.",
+  bottomRightText = "Clear systems.\nPractical code.",
   ringSeconds = 46,
   className,
 }: OrbitHeroProps) {
@@ -415,7 +415,7 @@ export function OrbitHero({
 
       {/* Mobile responsive Orbit Hero */}
       <section
-        className="md:hidden relative overflow-hidden bg-[#fbfaf7] text-[#111] pt-6 px-5"
+        className="md:hidden relative overflow-hidden bg-transparent text-[#111] pt-6 px-5"
         style={{ fontFamily: '"Orbit Inter", Inter, system-ui, sans-serif' }}
       >
         <div className="flex items-center justify-between gap-3">

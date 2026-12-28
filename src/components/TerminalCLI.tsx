@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Terminal, X, Volume2, VolumeX } from "lucide-react";
-import { getProjects, Project } from "@/lib/data";
+import { getExperiences, getProjects, Experience, Project } from "@/lib/data";
+import { TECH_CATEGORIES } from "@/lib/constants";
+import { SITE_CONFIG } from "@/lib/site-config";
 import gsap from "gsap";
 
 interface LogLine {
@@ -31,7 +33,7 @@ export default function TerminalCLI() {
   const [isOpen, setIsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false); // Keystroke audio OFF by default
   const [history, setHistory] = useState<LogLine[]>([
-    { text: "AJ_OS [Version 1.05.26 - Production Build]", type: "system" },
+    { text: "AJ_OS [Version 1.05.26 - Portfolio Build]", type: "system" },
     { text: "(c) 2026 Abhiral Jain. All rights reserved.", type: "system" },
     { text: "", type: "system" },
     { text: "Type 'help' to fetch command directory or press ` to toggle drawer.", type: "system" },
@@ -43,6 +45,7 @@ export default function TerminalCLI() {
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [isMatrix, setIsMatrix] = useState(false);
   const [projects] = useState<Project[]>(getProjects());
+  const [experiences] = useState<Experience[]>(getExperiences());
 
   const drawerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -207,7 +210,7 @@ export default function TerminalCLI() {
           { text: "  experience - Query career roles, impact metrics, and leadership.", type: "system" },
           { text: "  resume     - Download or open Abhiral's verified PDF resume.", type: "system" },
           { text: "  skills     - Query full stack & ML technical stack.", type: "system" },
-          { text: "  projects   - Query verified production architectures.", type: "system" },
+          { text: "  projects   - List featured projects.", type: "system" },
           { text: "  project    - Inspect project details. Usage: project <num>", type: "system" },
           { text: "  matrix     - Toggle green matrix screensaver overlay.", type: "system" },
           { text: "  clear      - Flush terminal logs buffer.", type: "system" },
@@ -219,12 +222,11 @@ export default function TerminalCLI() {
       case "whoami":
         setHistory((prev) => [
           ...prev,
-          { text: "SYS IDENTITY: ABHIRAL JAIN", type: "system" },
-          { text: "  ROLE         : AI/ML Engineer & Full-Stack Developer", type: "system" },
-          { text: "  AFFILIATION  : Lead Researcher & Development Lead at EvolVIT", type: "system" },
-          { text: "  EDUCATION    : B.Tech CSE (AI & ML), VIT Bhopal University (2024 - 2028)", type: "system" },
-          { text: "  CORE METRICS : DPDP 2023 Compliant Systems • Sub-200ms ML Inference", type: "system" },
-          { text: "  STATUS       : Available for select engineering & research roles", type: "system" },
+          { text: `SYS IDENTITY: ${SITE_CONFIG.name.toUpperCase()}`, type: "system" },
+          { text: `  ROLE         : ${SITE_CONFIG.role}`, type: "system" },
+          { text: `  AFFILIATION  : ${SITE_CONFIG.currentAffiliation.role} at ${SITE_CONFIG.currentAffiliation.organization} (prev. ${SITE_CONFIG.currentAffiliation.previousRole})`, type: "system" },
+          { text: `  EDUCATION    : ${SITE_CONFIG.education.degree}, ${SITE_CONFIG.education.institution} (${SITE_CONFIG.education.period})`, type: "system" },
+          { text: `  STATUS       : ${SITE_CONFIG.availability.open}`, type: "system" },
         ]);
         break;
 
@@ -233,25 +235,25 @@ export default function TerminalCLI() {
         setHistory((prev) => [
           ...prev,
           { text: "DIRECT CONTACT CHANNELS:", type: "system" },
-          { text: "  EMAIL    : jainabhiral7@gmail.com", type: "system" },
-          { text: "  LINKEDIN : https://linkedin.com/in/jainabhiral", type: "system" },
-          { text: "  GITHUB   : https://github.com/AbhiralJain07", type: "system" },
-          { text: "  PORTFOLIO: https://abhiral-jain.vercel.app", type: "system" },
+          { text: `  EMAIL    : ${SITE_CONFIG.email}`, type: "system" },
+          { text: `  LINKEDIN : ${SITE_CONFIG.linkedin.url}`, type: "system" },
+          { text: `  GITHUB   : ${SITE_CONFIG.github.url}`, type: "system" },
+          { text: `  PORTFOLIO: ${SITE_CONFIG.url}`, type: "system" },
         ]);
         break;
 
       case "resume":
       case "cv":
         if (typeof window !== "undefined") {
-          window.open("/Abhiral_Jain_Resume.pdf", "_blank");
+          window.open(SITE_CONFIG.resume.path, "_blank");
         }
         setHistory((prev) => [
           ...prev,
-          { text: "FETCHING RESUME: Opening /Abhiral_Jain_Resume.pdf...", type: "system" },
-          { text: "  CANDIDATE  : Abhiral Jain", type: "system" },
-          { text: "  EDUCATION  : B.Tech CSE (AI & ML), VIT Bhopal University (2024-2028)", type: "system" },
-          { text: "  LEADERSHIP : Lead Researcher & Development Lead (EvolVIT)", type: "system" },
-          { text: "  INTERNSHIPS: Software Dev Intern (WEWIN), Full Stack Intern (Datatrack)", type: "system" },
+          { text: `FETCHING RESUME: Opening ${SITE_CONFIG.resume.path}...`, type: "system" },
+          { text: `  CANDIDATE  : ${SITE_CONFIG.name}`, type: "system" },
+          { text: `  EDUCATION  : ${SITE_CONFIG.education.degree}, ${SITE_CONFIG.education.institution} (${SITE_CONFIG.education.period})`, type: "system" },
+          { text: `  LEADERSHIP : ${SITE_CONFIG.currentAffiliation.role} at ${SITE_CONFIG.currentAffiliation.organization} (prev. ${SITE_CONFIG.currentAffiliation.previousRole})`, type: "system" },
+          { text: "  INTERNSHIPS: Software Development Intern (WeWin), Full Stack Intern (DataTrack)", type: "system" },
           { text: "  PDF STATUS : Download triggered / Opened in browser tab.", type: "system" },
         ]);
         break;
@@ -260,28 +262,27 @@ export default function TerminalCLI() {
         setHistory((prev) => [
           ...prev,
           { text: "SYS PROFILE: ABHIRAL JAIN", type: "system" },
-          { text: "  ROLE   : AI/ML Engineer & Full-Stack Developer", type: "system" },
-          { text: "  TEAMS  : Lead Researcher & Development Lead at EvolVIT", type: "system" },
-          { text: "  FOCUS  : DPDP 2023 microservices, sub-200ms machine learning pipelines", type: "system" },
-          { text: "  MISSION: Bridging low-level data engineering with visually premium layouts.", type: "system" },
+          { text: "  ROLE   : Full-Stack & ML Developer", type: "system" },
+          { text: "  LEAD   : President at EvolVIT (prev. Research Team Lead)", type: "system" },
+          { text: "  FOCUS  : Full-stack web apps, API automation (n8n), and applied ML", type: "system" },
         ]);
         break;
 
       case "experience":
       case "roles":
       case "career":
-        setHistory((prev) => [
-          ...prev,
-          { text: "=================== CAREER & LEADERSHIP ===================", type: "system" },
-          { text: "  [1] EvolVIT — Lead Researcher & Development Lead (Aug 2024 — Present)", type: "system" },
-          { text: "      • Microservices architecture, n8n event pipelines, sub-200ms ML inference", type: "system" },
-          { text: "      • Mentored developers and placed 50+ peers into verified tech internships", type: "system" },
-          { text: "  [2] WEWIN — Software Development Intern (May 2025 - June 2025)", type: "system" },
-          { text: "      • Built modular Express/Node.js REST APIs and reduced latency bottlenecks", type: "system" },
-          { text: "  [3] Datatrack — Full Stack Web Intern (April 2025 — June 2025)", type: "system" },
-          { text: "      • Real-time data telemetry dashboards, PostgreSQL indexing optimization", type: "system" },
-          { text: "===========================================================", type: "system" },
-        ]);
+        setHistory((prev) => {
+          const lines = experiences.flatMap((exp, idx) => [
+            { text: `  [${idx + 1}] ${exp.organization} — ${exp.role} (${exp.period})`, type: "system" as const },
+            { text: `      • ${exp.highlights[0] || exp.description}`, type: "system" as const },
+          ]);
+          return [
+            ...prev,
+            { text: "=================== CAREER & LEADERSHIP ===================", type: "system" },
+            ...lines,
+            { text: "===========================================================", type: "system" },
+          ];
+        });
         break;
 
       case "skills":
@@ -289,11 +290,10 @@ export default function TerminalCLI() {
         setHistory((prev) => [
           ...prev,
           { text: "=================== SOFTWARE STACK ===================", type: "system" },
-          { text: "  FRONT-END  :: TypeScript, JavaScript, Next.js 14, React 18, GSAP, Three.js", type: "system" },
-          { text: "  BACK-END   :: Node.js, Express, Python, Flask, ASP.NET Core, n8n Automation", type: "system" },
-          { text: "  DATABASE   :: PostgreSQL, MongoDB, Redis, Entity Framework Core", type: "system" },
-          { text: "  ML ENGINE  :: Scikit-Learn, NumPy, Pandas, Gradient Boosting, InsightFace", type: "system" },
-          { text: "  CORE ARCH  :: JWT, RBAC security, DPDP compliance, Microservice isolation", type: "system" },
+          ...TECH_CATEGORIES.map((category) => ({
+            text: `  ${category.title.toUpperCase().padEnd(22)} :: ${category.skills.join(", ")}`,
+            type: "system" as const,
+          })),
           { text: "======================================================", type: "system" },
         ]);
         break;
@@ -303,7 +303,7 @@ export default function TerminalCLI() {
           const lines = projects.map((p, idx) => `  [${idx + 1}] ${p.title} (${p.category})`);
           return [
             ...prev,
-            { text: "SHOWCASING VERIFIED FLAGSHIP ARCHITECTURES:", type: "system" },
+            { text: "FEATURED PROJECTS:", type: "system" },
             ...lines.map((l) => ({ text: l, type: "system" as const })),
             { text: "(Type 'project <num>' to print structural case study logs)", type: "system" },
           ];
@@ -323,7 +323,7 @@ export default function TerminalCLI() {
             ...prev,
             { text: `--------------------------------------------------------`, type: "system" },
             { text: `TITLE       : ${p.title}`, type: "system" },
-            { text: `METRIC      : ${p.metrics || "Production Verified"}`, type: "system" },
+            { text: `METRIC      : ${p.metrics || "Featured Project"}`, type: "system" },
             { text: `DESCRIPTION : ${p.description}`, type: "system" },
             { text: `STACK       : ${p.technologies.join(", ")}`, type: "system" },
             { text: `LINK        : ${p.project_url || "N/A"}`, type: "system" },
@@ -336,7 +336,7 @@ export default function TerminalCLI() {
       case "hud": {
         setHistory((prev) => [
           ...prev,
-          { text: "Telemetry HUD disabled: Focused on verified production systems and research.", type: "system" },
+          { text: "Telemetry HUD disabled: Focused on featured projects and coursework.", type: "system" },
         ]);
         break;
       }
