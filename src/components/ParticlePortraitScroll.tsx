@@ -1,6 +1,34 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import AboutMetricsGrid from "@/components/AboutMetricsGrid";
+import ScrollTypewriter, { TypeSegment } from "@/components/ScrollTypewriter";
+import { PROFILE, type Profile } from "@/lib/data";
+
+interface ParticlePortraitScrollProps {
+  profile?: Profile;
+}
+
+const DEFAULT_BIO = PROFILE.bio_text;
+
+const HEADING_SEGMENTS: TypeSegment[] = [
+  { text: "Turning coursework " },
+  { text: "into practical software.", className: "italic font-normal" },
+];
+
+const LEADERSHIP_SEGMENTS: TypeSegment[] = [
+  { text: "As " },
+  { text: "President", className: "text-[#121212] font-medium" },
+  {
+    text: " (previously Research Team Lead) at EvolVIT, I lead the club's strategic direction, team operations, technical events, and industry collaborations focused on real-world problem-solving.",
+  },
+];
 
 interface PortraitData {
   target: Float32Array;   // xyz formed portrait position
@@ -27,6 +55,7 @@ uniform float uAspect;
 uniform vec2 uPointer;     // normalized -1..1
 uniform float uPointerOn;
 uniform float uScale;      // portrait scale in NDC height
+uniform vec2 uCenterOffset; // assembled portrait center in NDC (-1..1)
 
 varying float vAlpha;
 varying float vInk;
@@ -46,9 +75,9 @@ void main() {
   float formT = clamp((uProgress - (0.08 + stagger)) / 0.34, 0.0, 1.0);
   float form = easeInOutCubic(formT);
 
-  // Phase 2: Disperse/exit (0.72 -> 1.00), staggered by height + seed
+  // Phase 2: Disperse/exit (0.84 -> 1.00), after biography text & metric cards finish revealing
   float exitStagger = (aTarget.y * 0.08 + 0.08) + aSeed.y * 0.1;
-  float exitT = clamp((uProgress - (0.72 + exitStagger)) / 0.24, 0.0, 1.0);
+  float exitT = clamp((uProgress - (0.84 + exitStagger * 0.25)) / 0.10, 0.0, 1.0);
   float disperse = easeOutQuart(exitT);
 
   // Ambient organic drift while floating/exiting
@@ -58,39 +87,40 @@ void main() {
     sin(uTime * 0.3 + aSeed.y * 6.2831)
   ) * 0.045;
 
-  // Curved swirl offset during mid-transition so assembly feels fluid, not linear
+  // Full-viewport NDC scatter coordinates (covers 100% of screen width & height on desktop AND mobile)
+  vec2 scatterNDC = aScatter.xy;
+
+  // Curved swirl during assembly in aspect-corrected space so arcs stay circular
   float swirlAmt = sin(form * 3.14159265) * (1.0 - disperse);
   float ang = swirlAmt * (aSeed.y - 0.5) * 2.2;
   float cs = cos(ang);
   float sn = sin(ang);
-  vec2 swirlScatter = vec2(
-    aScatter.x * cs - aScatter.y * sn,
-    aScatter.x * sn + aScatter.y * cs
-  );
+  vec2 sAspect = vec2(scatterNDC.x * uAspect, scatterNDC.y);
+  vec2 swirled = vec2(sAspect.x * cs - sAspect.y * sn, sAspect.x * sn + sAspect.y * cs);
+  scatterNDC = vec2(swirled.x / max(uAspect, 0.25), swirled.y);
 
-  vec3 startPos = vec3(swirlScatter, aScatter.z) + drift * (1.0 - form * 0.85);
-  vec3 p = mix(startPos, aTarget, form);
+  // Subtle ambient drift + scroll parallax across the full viewport
+  scatterNDC += drift.xy * vec2(1.4 / max(uAspect, 0.5), 1.4) * (1.0 - form * 0.85);
+  scatterNDC.y += (uProgress - 0.3) * (0.2 + aDepth * 0.35) * (1.0 - form);
 
-  // Subtle idle breathing once assembled
-  p += drift * 0.09 * form * (1.0 - disperse);
-
-  // Subtle scroll-linked parallax on scatter layers before assembly
-  p.y += (uProgress - 0.3) * (0.18 + aDepth * 0.35) * (1.0 - form);
-
-  // Disperse smoothly outward & upward into dust as user scrolls to next section
-  p += aExit * disperse + vec3(0.0, disperse * (0.28 + aDepth * 0.4), 0.0);
-
-  // Gentle 3D tilt following cursor when portrait is formed
-  float yaw = uPointer.x * 0.22 * uPointerOn * form * (1.0 - disperse);
-  float pitch = -uPointer.y * 0.14 * uPointerOn * form * (1.0 - disperse);
+  // Formed portrait position (world space -> tilted around its own center -> projected to slot)
+  vec3 targetP = aTarget + drift * 0.09 * form * (1.0 - disperse);
+  vec2 relPtr = clamp(uPointer - uCenterOffset, -1.0, 1.0);
+  float yaw = relPtr.x * 0.22 * uPointerOn * form * (1.0 - disperse);
+  float pitch = -relPtr.y * 0.14 * uPointerOn * form * (1.0 - disperse);
   float cy = cos(yaw), sy = sin(yaw);
   float cp = cos(pitch), sp = sin(pitch);
-  vec3 rot = vec3(cy * p.x + sy * p.z, p.y, -sy * p.x + cy * p.z);
-  p = vec3(rot.x, cp * rot.y - sp * rot.z, sp * rot.y + cp * rot.z);
+  vec3 rot = vec3(cy * targetP.x + sy * targetP.z, targetP.y, -sy * targetP.x + cy * targetP.z);
+  targetP = vec3(rot.x, cp * rot.y - sp * rot.z, sp * rot.y + cp * rot.z);
 
-  // Perspective projection scaled to fit viewport
-  float persp = 3.2 / (3.2 - p.z * 0.55);
-  vec2 screen = vec2((p.x * persp * uScale) / uAspect, p.y * persp * uScale);
+  float persp = 3.2 / (3.2 - targetP.z * 0.55);
+  vec2 targetNDC = vec2((targetP.x * persp * uScale) / uAspect, targetP.y * persp * uScale) + uCenterOffset;
+
+  // Blend smoothly from full-viewport scatter directly into the portrait slot
+  vec2 screen = mix(scatterNDC, targetNDC, form);
+
+  // Disperse smoothly outward across the entire viewport (never shrunk by uScale)
+  screen += (aExit.xy * vec2(1.15 / max(uAspect, 0.55), 1.05) + vec2(0.0, 0.22 + aDepth * 0.38)) * disperse;
 
   // Subtle cursor repulsion when hovering assembled portrait
   vec2 toPtr = screen - uPointer;
@@ -100,14 +130,18 @@ void main() {
 
   gl_Position = vec4(screen, 0.0, 1.0);
 
-  // Point size: slightly larger when ambient/depth, crisp stipple when formed
-  float baseSize = mix(1.8 + aDepth * 2.2, 1.25 + aShade * 1.45, form);
+  // Adapt point size & ambient density cleanly on narrow portrait/mobile viewports
+  float isNarrow = smoothstep(0.95, 0.5, uAspect);
+  float pScale = mix(1.0, persp, form);
+  float ambientSize = mix(1.8 + aDepth * 2.1, 1.25 + aDepth * 1.35, isNarrow);
+  float formedSize = mix(1.25 + aShade * 1.45, 1.0 + aShade * 1.15, isNarrow);
+  float baseSize = mix(ambientSize, formedSize, form);
   baseSize *= 1.0 + disperse * 0.7;
-  gl_PointSize = max(1.0, baseSize * uDpr * persp);
+  gl_PointSize = max(1.0, baseSize * uDpr * pScale);
 
-  // Ink darkness & opacity
-  float ambientAlpha = 0.18 + aDepth * 0.34;
-  float formedAlpha = clamp(aShade * 0.92, 0.0, 0.96);
+  // Ink darkness & opacity (airy across full mobile screen, crisp charcoal ink once formed)
+  float ambientAlpha = mix(0.16 + aDepth * 0.28, 0.10 + aDepth * 0.19, isNarrow);
+  float formedAlpha = clamp(aShade * 0.94, 0.0, 0.96);
   vAlpha = mix(ambientAlpha, formedAlpha, form) * (1.0 - disperse * 0.92);
   vInk = mix(0.35 + aDepth * 0.25, aShade, form);
   // Subtle cool graphite glint near cursor
@@ -303,19 +337,18 @@ function buildPortraitData(image: HTMLImageElement, count: number, sampleWidth: 
     target[o + 1] = -(jy - cy) * unitScale;
     target[o + 2] = tz;
 
-    // Wide organic ambient cloud across viewport
-    const rAng = rand() * Math.PI * 2;
-    const rRad = 0.55 + Math.pow(rand(), 0.72) * 2.1;
-    scatter[o] = Math.cos(rAng) * rRad * 1.15;
-    scatter[o + 1] = (rand() - 0.5) * 2.4;
+    // Full-viewport NDC scatter coordinates (-1.18..1.18) with natural edge bleed
+    // so particles collect from the entire page on mobile, tablet, and desktop
+    scatter[o] = (rand() - 0.5) * 2.36;
+    scatter[o + 1] = (rand() - 0.5) * 2.36;
     scatter[o + 2] = (rand() - 0.5) * 1.8;
 
-    // Dispersal vector (spreads outward & softly lifts)
+    // Dispersal vector in aspect-neutral NDC units (spreads outward across the full viewport)
     const eAng = Math.atan2(target[o + 1], target[o]) + (rand() - 0.5) * 0.9;
-    const eDist = 0.5 + rand() * 1.9;
-    exit[o] = Math.cos(eAng) * eDist * 1.25;
-    exit[o + 1] = Math.sin(eAng) * eDist * 0.8 + 0.18;
-    exit[o + 2] = (rand() - 0.5) * 1.4;
+    const eDist = 0.45 + rand() * 1.55;
+    exit[o] = Math.cos(eAng) * eDist;
+    exit[o + 1] = Math.sin(eAng) * eDist * 0.9 + 0.16;
+    exit[o + 2] = (rand() - 0.5) * 1.2;
 
     seed[o] = rand();
     seed[o + 1] = rand();
@@ -358,14 +391,37 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
   return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
 }
 
-export default function ParticlePortraitScroll() {
+export default function ParticlePortraitScroll({
+  profile = PROFILE,
+}: ParticlePortraitScrollProps) {
   const runwayRef = useRef<HTMLElement>(null);
+  const portraitSlotRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const linkCanvasRef = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<"intro" | "forming" | "lock" | "exit">("intro");
   const [progressPct, setProgressPct] = useState(0);
   const [particleLabel, setParticleLabel] = useState("52,000");
   const [reduced, setReduced] = useState(false);
+
+  const introSegments = useMemo<TypeSegment[]>(
+    () => [{ text: profile.bio_text || DEFAULT_BIO }],
+    [profile.bio_text]
+  );
+
+  // Scroll progress synced for About typewriter text & metric cards
+  const { scrollYProgress } = useScroll({
+    target: runwayRef,
+    offset: ["start start", "end end"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.35,
+  });
+
+  const bioBadgeOpacity = useTransform(smoothProgress, [0.22, 0.32], [0, 1]);
+  const bioBadgeY = useTransform(smoothProgress, [0.22, 0.32], [12, 0]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -378,6 +434,7 @@ export default function ParticlePortraitScroll() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const runway = runwayRef.current;
+    const portraitSlot = portraitSlotRef.current;
     const linkCanvas = linkCanvasRef.current;
     if (!canvas || !runway) return;
 
@@ -424,11 +481,40 @@ export default function ParticlePortraitScroll() {
     const uPointer = gl.getUniformLocation(program, "uPointer");
     const uPointerOn = gl.getUniformLocation(program, "uPointerOn");
     const uScale = gl.getUniformLocation(program, "uScale");
+    const uCenterOffset = gl.getUniformLocation(program, "uCenterOffset");
 
     let count = 0;
     let dpr = 1;
     let width = 1;
     let height = 1;
+    let portraitScale = 0.72;
+    const centerOffset = { x: 0, y: 0 };
+
+    const updatePortraitLayout = () => {
+      if (!portraitSlot) return;
+      const slotRect = portraitSlot.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+      if (
+        canvasRect.width < 1 ||
+        canvasRect.height < 1 ||
+        slotRect.width < 1 ||
+        slotRect.height < 1
+      ) {
+        return;
+      }
+      const cx = slotRect.left + slotRect.width * 0.5;
+      const cy = slotRect.top + slotRect.height * 0.5;
+      centerOffset.x = ((cx - canvasRect.left) / canvasRect.width) * 2 - 1;
+      centerOffset.y = -(((cy - canvasRect.top) / canvasRect.height) * 2 - 1);
+
+      const slotFracH = slotRect.height / canvasRect.height;
+      const slotFracW = slotRect.width / canvasRect.width;
+      const aspect = canvasRect.width / canvasRect.height;
+      const maxScaleByH = slotFracH / 0.84;
+      const maxScaleByW = (slotFracW * aspect) / 0.82;
+      const fillBoost = canvasRect.width < 1024 ? 1.06 : 0.96;
+      portraitScale = Math.min(maxScaleByH, maxScaleByW) * fillBoost;
+    };
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -441,6 +527,7 @@ export default function ParticlePortraitScroll() {
         linkCanvas.width = canvas.width;
         linkCanvas.height = canvas.height;
       }
+      updatePortraitLayout();
     };
 
     const updateScroll = () => {
@@ -494,6 +581,7 @@ export default function ParticlePortraitScroll() {
 
       resize();
       updateScroll();
+      requestAnimationFrame(updatePortraitLayout);
 
       const start = performance.now();
       const drawFrame = (now: number) => {
@@ -511,7 +599,8 @@ export default function ParticlePortraitScroll() {
         gl.uniform1f(uAspect, width / Math.max(1, height));
         gl.uniform2f(uPointer, pointer.x, pointer.y);
         gl.uniform1f(uPointerOn, pointer.on);
-        gl.uniform1f(uScale, width < 640 ? 0.72 : 0.84);
+        gl.uniform1f(uScale, portraitScale);
+        gl.uniform2f(uCenterOffset, centerOffset.x, centerOffset.y);
         gl.drawArrays(gl.POINTS, 0, count);
 
         // Draw faint agent constellation lines when floating/dispersing
@@ -520,7 +609,7 @@ export default function ParticlePortraitScroll() {
           const lineFade =
             smoothedProgress < 0.35
               ? 1 - Math.max(0, (smoothedProgress - 0.1) / 0.25)
-              : Math.max(0, (smoothedProgress - 0.76) / 0.24) * 0.7;
+              : Math.max(0, (smoothedProgress - 0.85) / 0.15) * 0.7;
 
           if (lineFade > 0.02) {
             const cw = linkCanvas.width;
@@ -558,7 +647,7 @@ export default function ParticlePortraitScroll() {
             ? "intro"
             : smoothedProgress < 0.5
               ? "forming"
-              : smoothedProgress < 0.74
+              : smoothedProgress < 0.86
                 ? "lock"
                 : "exit";
         if (nextPhase !== lastPhase) {
@@ -587,6 +676,14 @@ export default function ParticlePortraitScroll() {
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && portraitSlot
+        ? new ResizeObserver(() => updatePortraitLayout())
+        : null;
+    if (resizeObserver && portraitSlot) {
+      resizeObserver.observe(portraitSlot);
+    }
+
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
@@ -594,6 +691,7 @@ export default function ParticlePortraitScroll() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
+      resizeObserver?.disconnect();
     };
   }, [reduced]);
 
@@ -608,11 +706,13 @@ export default function ParticlePortraitScroll() {
 
   return (
     <section
-      id="portrait"
+      id="about"
       ref={runwayRef}
-      className={`relative w-full bg-transparent ${reduced ? "h-screen" : "h-[260vh]"}`}
+      className={`relative z-10 w-full bg-transparent border-t border-[#e8e6e0] scroll-mt-0 ${
+        reduced ? "min-h-screen" : "h-[280vh]"
+      }`}
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
+      <div className="sticky top-0 h-[100svh] min-h-[640px] w-full overflow-hidden flex items-center justify-center px-5 sm:px-8 lg:px-14 pt-[76px] pb-11 sm:pt-20 sm:pb-14 lg:py-16">
         {/* Soft paper vignette backdrop */}
         <div
           aria-hidden
@@ -630,7 +730,7 @@ export default function ParticlePortraitScroll() {
           className="pointer-events-none absolute inset-0 h-full w-full"
         />
 
-        {/* GPU WebGL Particle Portrait */}
+        {/* GPU WebGL Particle Portrait (full-bleed so scatter & exit flow across the viewport) */}
         <canvas
           ref={canvasRef}
           aria-hidden
@@ -638,47 +738,111 @@ export default function ParticlePortraitScroll() {
         />
 
         {/* Subtle intro typography while particles float */}
-        <div
-          className={`pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center px-6 transition-all duration-700 ${
-            phase === "intro" ? "opacity-100 scale-100" : "opacity-0 scale-95"
-          }`}
-        >
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#787773] font-medium mb-3">
-            Interactive Portrait
-          </p>
-          <h2 className="text-4xl sm:text-6xl md:text-7xl font-display font-medium tracking-[-0.04em] leading-[0.98] text-[#121212]">
-            From scattered noise{" "}
-            <span className="italic font-normal block">into intelligence.</span>
-          </h2>
-          <p className="mt-4 text-sm text-[#787773]">
-            Scroll slowly — thousands of particles assemble into my portrait.
-          </p>
-        </div>
+        {!reduced && (
+          <div
+            className={`pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center px-6 z-20 transition-all duration-700 ${
+              phase === "intro" ? "opacity-100 scale-100" : "opacity-0 scale-95"
+            }`}
+          >
+            <div
+              aria-hidden
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,760px)] h-[260px] sm:h-[320px] -z-10"
+              style={{
+                background:
+                  "radial-gradient(ellipse at center, rgba(251,250,247,0.82) 0%, rgba(251,250,247,0.44) 48%, transparent 78%)",
+              }}
+            />
+            <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.22em] text-[#5c5b57] font-medium mb-3">
+              Interactive Portrait
+            </p>
+            <h2 className="text-[36px] sm:text-6xl md:text-7xl font-display font-medium tracking-[-0.04em] leading-[0.98] text-[#121212]">
+              From scattered noise{" "}
+              <span className="italic font-normal block">into intelligence.</span>
+            </h2>
+            <p className="mt-4 text-[13.5px] sm:text-sm text-[#4a4946] max-w-[290px] sm:max-w-none mx-auto leading-relaxed">
+              Scroll slowly — thousands of particles assemble into my portrait.
+            </p>
+          </div>
+        )}
 
-        {/* Centerpiece identity caption when portrait locks */}
-        <div
-          className={`pointer-events-none absolute inset-x-6 bottom-20 md:bottom-16 flex flex-col md:flex-row items-center justify-between gap-4 max-w-[1272px] mx-auto transition-all duration-700 ${
-            phase === "lock" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <div className="text-center md:text-left">
-            <div className="text-xs uppercase tracking-[0.16em] text-[#787773] font-medium">
-              Abhiral Jain
+        {/* Two-column layout: About typewriter text beside particle portrait */}
+        <div className="relative z-10 max-w-[1272px] mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6 lg:gap-16 items-center">
+          {/* --- SCROLL-SCRUBBED TYPEWRITER BIOGRAPHY --- */}
+          <div className="order-2 lg:order-1 w-full space-y-2 sm:space-y-4 lg:space-y-6">
+            <div className="space-y-1.5 sm:space-y-3">
+              {reduced ? (
+                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#f3f1ec] border border-[#e6e4de] text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] text-[#5c5b57] font-medium">
+                  <span>01 / Biography</span>
+                </div>
+              ) : (
+                <motion.div
+                  style={{ opacity: bioBadgeOpacity, y: bioBadgeY }}
+                  className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#f3f1ec] border border-[#e6e4de] text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] text-[#5c5b57] font-medium will-change-transform"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#141414]" />
+                  <span>01 / Biography</span>
+                </motion.div>
+              )}
+
+              <ScrollTypewriter
+                as="h2"
+                segments={HEADING_SEGMENTS}
+                progress={smoothProgress}
+                start={0.22}
+                end={0.36}
+                reducedMotion={reduced}
+                className="text-[24px] sm:text-4xl lg:text-[48px] font-display font-medium leading-[1.05] tracking-[-0.035em] text-[#121212]"
+              />
             </div>
-            <div className="text-2xl sm:text-3xl font-display font-medium tracking-[-0.03em] text-[#121212]">
-              Full-Stack <span className="italic font-normal">&amp; ML Developer.</span>
+
+            <div className="space-y-2 sm:space-y-4">
+              <ScrollTypewriter
+                segments={introSegments}
+                progress={smoothProgress}
+                start={0.35}
+                end={0.55}
+                reducedMotion={reduced}
+                className="text-[#5c5b57] text-[12.5px] sm:text-[15.5px] lg:text-[17px] leading-[1.44] sm:leading-relaxed"
+              />
+
+              <ScrollTypewriter
+                segments={LEADERSHIP_SEGMENTS}
+                progress={smoothProgress}
+                start={0.54}
+                end={0.72}
+                reducedMotion={reduced}
+                className="text-[#5c5b57] text-[12.5px] sm:text-[15.5px] lg:text-[17px] leading-[1.44] sm:leading-relaxed"
+              />
+            </div>
+
+            <div className="pt-0.5 sm:pt-1">
+              <AboutMetricsGrid scrollProgress={reduced ? undefined : smoothProgress} />
             </div>
           </div>
-          <div className="text-center md:text-right text-xs text-[#787773] leading-relaxed">
-            <div className="font-medium text-[#121212]">{particleLabel} WebGL ink particles</div>
-            <div>Continue scrolling to explore the work ↓</div>
+
+          {/* --- PARTICLE PORTRAIT SLOT (aligned by WebGL canvas) --- */}
+          <div className="order-1 lg:order-2 w-full flex items-center justify-center pointer-events-none">
+            <div
+              ref={portraitSlotRef}
+              className="relative w-full max-w-[260px] sm:max-w-[400px] lg:max-w-[540px] h-[190px] sm:h-[290px] lg:h-[min(580px,70vh)]"
+            >
+              <div
+                className={`absolute -bottom-3 sm:-bottom-5 inset-x-0 text-center transition-all duration-700 ${
+                  phase === "lock" ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
+                }`}
+              >
+                <span className="text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.16em] text-[#787773] font-medium">
+                  {particleLabel} WebGL ink particles
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Hairline scroll progress HUD along bottom */}
         {!reduced && (
-          <div className="pointer-events-none absolute inset-x-6 md:inset-x-14 bottom-6 max-w-[1272px] mx-auto flex items-center gap-4">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[#787773] font-medium whitespace-nowrap">
+          <div className="pointer-events-none absolute inset-x-5 sm:inset-x-6 md:inset-x-14 bottom-4 sm:bottom-5 max-w-[1272px] mx-auto flex items-center gap-3 sm:gap-4 z-20">
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#787773] font-medium whitespace-nowrap">
               {statusText}
             </span>
             <div className="relative h-[1px] flex-1 bg-[#d9d6cf]">

@@ -35,13 +35,13 @@ export default function GetInTouchPage() {
 
   return (
     <main className="min-h-screen bg-transparent text-[#121212] pt-32 md:pt-40 pb-24">
-      <div className="max-w-[1272px] mx-auto px-6 md:px-14">
-        <div ref={headerRef} className="max-w-3xl mb-16">
+      <div className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14">
+        <div ref={headerRef} className="max-w-3xl mb-10 sm:mb-16">
           <SectionHeader
             className="contact-anim"
             badge="03 / Communications"
             title={
-              <h1 className="text-5xl sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
+              <h1 className="text-[40px] sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
                 Get in <span className="italic font-normal">touch.</span>
               </h1>
             }

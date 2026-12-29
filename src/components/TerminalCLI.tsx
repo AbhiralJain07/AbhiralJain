@@ -436,7 +436,7 @@ export default function TerminalCLI() {
     <div
       ref={drawerRef}
       onClick={() => inputRef.current?.focus()}
-      className="fixed top-0 right-0 h-screen w-full md:w-[620px] z-[100] bg-[#070708]/95 border-l border-borderDark backdrop-blur-md shadow-[0_0_80px_rgba(0,0,0,0.95)] flex flex-col font-mono text-[11px] text-zinc-400 select-none"
+      className="fixed top-0 right-0 h-[100dvh] w-full md:w-[620px] z-[100] bg-[#070708]/95 border-l border-borderDark backdrop-blur-md shadow-[0_0_80px_rgba(0,0,0,0.95)] flex flex-col font-mono text-[11px] text-zinc-400 select-none"
     >
       {/* Scanline CRT overlay filter */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.3)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[size:100%_4px,3px_100%] pointer-events-none z-10 opacity-30" />

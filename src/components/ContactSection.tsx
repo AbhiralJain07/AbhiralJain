@@ -77,9 +77,9 @@ export default function ContactSection({
       )}
     >
       <div className="lg:col-span-5 space-y-5">
-        <div className="contact-card editorial-card p-8 rounded-[26px]">
-          <div className="flex items-center justify-between mb-5">
-            <div className="w-11 h-11 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] flex items-center justify-center text-[#141414]">
+        <div className="contact-card editorial-card p-5 sm:p-8 rounded-[24px] sm:rounded-[26px]">
+          <div className="flex items-center justify-between mb-4 sm:mb-5">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#f3f1ec] border border-[#e6e4de] flex items-center justify-center text-[#141414]">
               <Mail size={20} />
             </div>
             <span className="text-[11px] font-medium text-[#8b8a87] uppercase tracking-wider">
@@ -87,17 +87,17 @@ export default function ContactSection({
             </span>
           </div>
 
-          <div className="space-y-1 mb-6">
+          <div className="space-y-1 mb-5 sm:mb-6">
             <div className="text-xs text-[#787773]">Direct email address</div>
             <a
               href={`mailto:${email}`}
-              className="text-2xl font-display font-medium text-[#121212] hover:opacity-70 transition-opacity block break-all"
+              className="text-lg sm:text-2xl font-display font-medium text-[#121212] hover:opacity-70 transition-opacity block break-words"
             >
               {email}
             </a>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleCopyEmail}
@@ -126,7 +126,7 @@ export default function ContactSection({
           </div>
         </div>
 
-        <div className="contact-card editorial-card p-8 rounded-[26px] space-y-4">
+        <div className="contact-card editorial-card p-5 sm:p-8 rounded-[24px] sm:rounded-[26px] space-y-4">
           <div className="text-xs font-medium text-[#787773] uppercase tracking-wider">
             Profiles
           </div>
@@ -136,7 +136,7 @@ export default function ContactSection({
               href={github.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
+              className="p-3.5 sm:p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
                 <Github size={19} className="text-[#141414]" />
@@ -157,7 +157,7 @@ export default function ContactSection({
               href={linkedin.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
+              className="p-3.5 sm:p-4 rounded-2xl border border-[#e8e6e0] bg-[#fbfaf7] hover:bg-[#f3f1ec] transition-colors group flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
                 <Linkedin size={19} className="text-[#141414]" />
@@ -176,7 +176,7 @@ export default function ContactSection({
           </div>
         </div>
 
-        <div className="contact-card editorial-card p-6 rounded-[24px] grid grid-cols-2 gap-4">
+        <div className="contact-card editorial-card p-5 sm:p-6 rounded-[24px] grid grid-cols-1 min-[360px]:grid-cols-2 gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 text-[#8b8a87] text-[11px] font-medium uppercase tracking-wider">
               <MapPin size={12} />
@@ -198,7 +198,7 @@ export default function ContactSection({
       </div>
 
       <div className="lg:col-span-7 contact-card">
-        <div className="editorial-card rounded-[30px] p-8 md:p-10 space-y-6">
+        <div className="editorial-card rounded-[24px] sm:rounded-[30px] p-5 sm:p-8 md:p-10 space-y-5 sm:space-y-6">
           <div className="space-y-2">
             <div className="flex items-center space-x-2 text-[#787773] text-xs font-medium uppercase tracking-wider">
               <MessageSquare size={14} />
@@ -309,7 +309,7 @@ export default function ContactSection({
                 />
               </div>
 
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="text-xs text-[#8b8a87] flex items-center gap-1.5">
                   <ShieldCheck size={14} className="text-[#141414]" />
                   <span>Direct inbox link • No third-party tracking</span>
