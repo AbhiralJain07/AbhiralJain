@@ -22,7 +22,7 @@ export default function ExperienceCard({
     <div
       className={cn(
         "editorial-card rounded-[24px] hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden",
-        compact ? "p-5 min-h-[380px] flex flex-col justify-between" : "p-8 md:p-10 rounded-[26px]",
+        compact ? "p-5 min-h-[360px] flex flex-col justify-between" : "p-5 sm:p-8 md:p-10 rounded-[24px] sm:rounded-[26px]",
         className
       )}
     >
@@ -53,7 +53,7 @@ export default function ExperienceCard({
             <h3
               className={cn(
                 "font-display font-medium tracking-[-0.03em] text-[#121212] leading-[1.08]",
-                compact ? "text-[23px]" : "text-3xl md:text-[34px]"
+                compact ? "text-[21px] sm:text-[23px]" : "text-2xl sm:text-3xl md:text-[34px]"
               )}
             >
               {experience.role}

@@ -64,41 +64,41 @@ function ExperiencePanel({ item, index, total, className }: ExperiencePanelProps
   return (
     <article
       className={cn(
-        "flex h-full w-full max-w-[448px] flex-col rounded-3xl border border-[#e6e5df] bg-white p-6 sm:p-7 text-[#141412] shadow-[0_32px_72px_-20px_rgba(20,20,18,0.16),0_12px_28px_-14px_rgba(20,20,18,0.08)]",
+        "flex w-full max-w-[480px] lg:max-w-[500px] flex-col rounded-2xl sm:rounded-3xl border border-[#e6e5df] bg-white p-5 sm:p-6 md:p-7 text-[#141412] shadow-[0_32px_72px_-20px_rgba(20,20,18,0.16),0_12px_28px_-14px_rgba(20,20,18,0.08)]",
         className
       )}
     >
       {/* 1. Type, period, and 01 / 03 counter */}
-      <div className="flex items-start justify-between gap-4 pb-4">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] leading-tight">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 pb-3 sm:pb-4">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-[11.5px] leading-tight">
           <span className="rounded-full border border-[#e6e5df] bg-[#fafaf7] px-2.5 py-0.5 font-sans font-medium text-[#141412]">
             {item.type}
           </span>
           <span className="font-sans text-[#64635e]">{item.period}</span>
         </div>
-        <span className="shrink-0 font-sans text-[11.5px] font-medium tabular-nums tracking-[0.06em] text-[#64635e]">
+        <span className="shrink-0 font-sans text-[11px] sm:text-[11.5px] font-medium tabular-nums tracking-[0.06em] text-[#64635e]">
           {formatCounter(index, total)}
         </span>
       </div>
 
       {/* 2. Role */}
-      <h3 className="font-display text-[25px] sm:text-[27px] font-medium leading-[1.12] tracking-[-0.02em] text-[#141412]">
+      <h3 className="font-display text-[21px] sm:text-[25px] md:text-[27px] font-medium leading-[1.12] tracking-[-0.02em] text-[#141412] break-words">
         {item.role}
       </h3>
 
       {/* 3. Organization */}
-      <p className="mt-1.5 font-sans text-[13.5px] font-medium leading-snug text-[#141412]/80">
+      <p className="mt-1.5 font-sans text-[13px] sm:text-[13.5px] font-medium leading-snug text-[#141412]/80 break-words">
         {item.organization}
       </p>
 
       {/* 4. Description */}
-      <p className="mt-3.5 font-sans text-[13px] leading-[1.52] text-[#64635e]">
+      <p className="mt-3 sm:mt-3.5 font-sans text-[12.5px] sm:text-[13px] leading-[1.5] sm:leading-[1.52] text-[#64635e]">
         {item.description}
       </p>
 
       {/* 5. Bullet highlights */}
       {item.highlights.length > 0 && (
-        <ul className="mt-4 space-y-1.5 border-l border-[#e6e5df] pl-3.5 font-sans text-[12.5px] leading-[1.45] text-[#64635e]">
+        <ul className="mt-3.5 sm:mt-4 space-y-1.5 border-l border-[#e6e5df] pl-3 sm:pl-3.5 font-sans text-[12px] sm:text-[12.5px] leading-[1.45] text-[#64635e]">
           {item.highlights.map((highlight, hIdx) => (
             <li key={hIdx} className="flex items-start gap-2">
               <span
@@ -113,12 +113,12 @@ function ExperiencePanel({ item, index, total, className }: ExperiencePanelProps
 
       {/* 6. Technology pills pinned to bottom */}
       {item.technologies.length > 0 && (
-        <div className="mt-auto pt-5">
-          <div className="flex flex-wrap gap-1.5 border-t border-[#e6e5df] pt-4">
+        <div className="mt-auto pt-4 sm:pt-5">
+          <div className="flex flex-wrap gap-1.5 border-t border-[#e6e5df] pt-3.5 sm:pt-4">
             {item.technologies.map((tech) => (
               <span
                 key={tech}
-                className="rounded-full border border-[#e6e5df] bg-[#fafaf7] px-2.5 py-0.5 font-sans text-[11px] font-medium text-[#64635e]"
+                className="rounded-full border border-[#e6e5df] bg-[#fafaf7] px-2.5 py-0.5 font-sans text-[10.5px] sm:text-[11px] font-medium text-[#64635e]"
               >
                 {tech}
               </span>
@@ -146,8 +146,8 @@ function DepthCard({ item, index, total, scrollYProgress }: DepthCardProps) {
     }
 
     if (delta > 0) {
-      const x = delta * 120;
-      const y = delta * -40;
+      const x = delta * 100;
+      const y = delta * -36;
       const z = delta * -520;
       const rotateY = delta * -10;
       return `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg)`;
@@ -186,9 +186,14 @@ function DepthCard({ item, index, total, scrollYProgress }: DepthCardProps) {
         backfaceVisibility: "hidden",
         willChange: "transform, opacity",
       }}
-      className="col-start-1 row-start-1 flex w-full max-w-[448px] justify-center"
+      className="col-start-1 row-start-1 flex w-full max-w-[480px] lg:max-w-[500px] justify-center"
     >
-      <ExperiencePanel item={item} index={index} total={total} />
+      <ExperiencePanel
+        item={item}
+        index={index}
+        total={total}
+        className="h-full max-h-[calc(100svh-120px)] overflow-y-auto"
+      />
     </motion.div>
   );
 }
@@ -218,13 +223,13 @@ function DepthFlightStage({ items, className }: DepthFlightStageProps) {
       className={cn("relative w-full bg-transparent", className)}
       style={{ height: `${items.length * 100}vh` }}
     >
-      <div className="sticky top-0 flex h-screen w-full flex-col justify-center overflow-hidden bg-transparent px-6 py-12">
+      <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-center overflow-hidden bg-transparent px-5 sm:px-6 md:px-10 pt-20 pb-8 md:pt-24 md:pb-10">
         <div
-          className="relative flex w-full flex-1 items-center justify-center"
+          className="relative flex w-full flex-1 min-h-0 items-center justify-center"
           style={{ perspective: `${PERSPECTIVE_PX}px` }}
         >
           <div
-            className="grid w-full max-w-[448px] place-items-stretch"
+            className="grid w-full max-w-[480px] lg:max-w-[500px] place-items-stretch"
             style={{ transformStyle: "preserve-3d" }}
           >
             {items.map((item, index) => (
@@ -286,9 +291,9 @@ export function DepthExperience({ items, className }: DepthExperienceProps) {
     return (
       <section
         aria-label="Work experience"
-        className={cn("w-full bg-transparent px-6 py-16", className)}
+        className={cn("w-full bg-transparent px-5 sm:px-6 pt-3 pb-14 md:py-16", className)}
       >
-        <div className="mx-auto flex w-full max-w-[448px] flex-col gap-6">
+        <div className="mx-auto flex w-full max-w-[500px] flex-col gap-5 sm:gap-6">
           {items.map((item, index) => (
             <ExperiencePanel
               key={item.id}

@@ -19,7 +19,7 @@ export default function CategoryFilter({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-1 bg-[#fbfaf7] p-1 rounded-full shadow-[inset_0_0_0_1px_#ebe9e4,0_1px_2px_rgba(0,0,0,0.03)]",
+        "flex flex-wrap items-center gap-1 bg-[#fbfaf7] p-1 rounded-2xl sm:rounded-full shadow-[inset_0_0_0_1px_#ebe9e4,0_1px_2px_rgba(0,0,0,0.03)]",
         className
       )}
     >
@@ -29,7 +29,7 @@ export default function CategoryFilter({
           type="button"
           onClick={() => onSelect(cat)}
           className={cn(
-            "px-4 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 whitespace-nowrap",
+            "px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-[11.5px] sm:text-[13px] font-medium transition-all duration-200 whitespace-nowrap",
             selected === cat
               ? "bg-[#141414] text-white shadow-sm"
               : "text-[#5c5b57] hover:text-[#111] hover:bg-[#f1efea]",

@@ -31,8 +31,8 @@ export default function ProjectsShowcase({
       resetKey={`${resetKeyPrefix}-${selectedCategory}-${filteredProjects.length}`}
       backgroundColor="transparent"
       footerLabel="Scroll to rotate projects"
-      cardClassName="w-[300px] sm:w-[330px] md:w-[355px]"
-      trackPaddingClassName="pl-[calc(50vw-178px)] pr-[calc(50vw-178px)] max-md:pl-[calc(50vw-165px)] max-md:pr-[calc(50vw-165px)] max-sm:pl-[calc(50vw-150px)] max-sm:pr-[calc(50vw-150px)]"
+      cardClassName="w-[288px] sm:w-[330px] md:w-[355px]"
+      trackPaddingClassName="pl-[calc(50vw-144px)] pr-[calc(50vw-144px)] sm:pl-[calc(50vw-165px)] sm:pr-[calc(50vw-165px)] md:pl-[calc(50vw-178px)] md:pr-[calc(50vw-178px)]"
       rotationAmount={0.9}
       verticalDrift={0.9}
       perspective={1200}

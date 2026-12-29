@@ -31,14 +31,14 @@ export default function ProjectCard({
       data-cursor="VIEW"
       className={cn(
         "group editorial-card hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between relative",
-        compact ? "rounded-[24px] min-h-[390px]" : "rounded-[26px]",
+        compact ? "rounded-[22px] sm:rounded-[24px] min-h-[340px] sm:min-h-[390px]" : "rounded-[26px]",
         className
       )}
     >
       <div
         className={cn(
           "w-full relative bg-[#f3f1ec] overflow-hidden border-b border-[#ebe9e4]",
-          compact ? "h-40" : "h-56"
+          compact ? "h-32 sm:h-40" : "h-56"
         )}
       >
         {imgSource ? (
@@ -94,7 +94,7 @@ export default function ProjectCard({
             href={`/projects/${project.id}`}
             className={cn(
               "font-display font-medium tracking-[-0.03em] leading-tight text-[#121212] hover:opacity-75 transition-opacity block",
-              compact ? "text-[21px] line-clamp-2" : "text-[28px]"
+              compact ? "text-[19px] sm:text-[21px] line-clamp-2" : "text-[24px] sm:text-[28px]"
             )}
           >
             {project.title}

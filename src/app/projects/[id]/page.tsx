@@ -80,7 +80,7 @@ export default function ProjectDetail() {
 
   return (
     <main className="min-h-screen bg-transparent text-[#121212] pt-32 md:pt-40 pb-24 relative overflow-hidden">
-      <div className="max-w-[1272px] mx-auto px-6 md:px-14 mb-10 flex items-center justify-between">
+      <div className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 mb-10 flex items-center justify-between">
         <Link
           href="/experience-projects"
           className="inline-flex items-center space-x-2 text-[13px] font-medium text-[#5c5b57] hover:text-[#121212] transition-colors py-1"
@@ -95,7 +95,7 @@ export default function ProjectDetail() {
         </div>
       </div>
 
-      <div className="max-w-[1272px] mx-auto px-6 md:px-14 space-y-16">
+      <div className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 space-y-12 sm:space-y-16">
         <div className="reveal-item max-w-4xl space-y-6">
           <div className="flex flex-wrap items-center gap-2.5">
             {project.category && (
@@ -110,7 +110,7 @@ export default function ProjectDetail() {
             )}
           </div>
 
-          <h1 className="text-5xl sm:text-6xl md:text-[72px] font-display font-medium tracking-[-0.04em] leading-[0.96] text-[#121212]">
+          <h1 className="text-[36px] sm:text-6xl md:text-[72px] font-display font-medium tracking-[-0.04em] leading-[0.98] sm:leading-[0.96] text-[#121212]">
             {project.title}
           </h1>
 

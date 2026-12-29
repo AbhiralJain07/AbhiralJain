@@ -47,12 +47,12 @@ export default function ExperienceProjectsPage() {
 
   return (
     <main className="min-h-screen bg-transparent text-[#121212] pt-32 md:pt-40 pb-24">
-      <section ref={headerRef} className="max-w-[1272px] mx-auto px-6 md:px-14 mb-20">
+      <section ref={headerRef} className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 mb-14 sm:mb-20">
         <SectionHeader
           className="page-header-anim"
           badge="01 / Journey & Works"
           title={
-            <h1 className="text-5xl sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
+            <h1 className="text-[40px] sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
               Experience &amp;{" "}
               <span className="italic font-normal block">featured projects.</span>
             </h1>
@@ -85,7 +85,7 @@ export default function ExperienceProjectsPage() {
         id="experience-section"
         className="w-full border-t border-[#e8e6e0] bg-transparent pt-16 md:pt-20"
       >
-        <div className="max-w-[1272px] mx-auto px-6 md:px-14 pb-8">
+        <div className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 pb-4 md:pb-8">
           <SectionHeader
             badge="Career & Leadership"
             title={
@@ -110,7 +110,7 @@ export default function ExperienceProjectsPage() {
         />
       </section>
 
-      <section className="max-w-[1272px] mx-auto px-6 md:px-14 pt-14 border-t border-[#e8e6e0] flex flex-col sm:flex-row items-center justify-between gap-6">
+      <section className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 pt-14 border-t border-[#e8e6e0] flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1 text-center sm:text-left">
           <div className="text-2xl font-display font-medium text-[#121212]">
             Want to inspect the tech stack &amp; resume?

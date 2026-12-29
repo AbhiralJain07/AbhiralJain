@@ -179,8 +179,8 @@ export default function LogoCloudMarquee({
           className="relative mt-8 md:mt-10 space-y-4"
         >
           {/* Warm cream edge masks (Tailwind 3 compatible) */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 sm:w-28 md:w-36 bg-gradient-to-r from-[#fbfaf7] via-[#fbfaf7]/80 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 sm:w-28 md:w-36 bg-gradient-to-l from-[#fbfaf7] via-[#fbfaf7]/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 sm:w-20 md:w-32 bg-gradient-to-r from-[#fbfaf7] via-[#fbfaf7]/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 sm:w-20 md:w-32 bg-gradient-to-l from-[#fbfaf7] via-[#fbfaf7]/80 to-transparent" />
 
           <FlowingLogos
             data={data}

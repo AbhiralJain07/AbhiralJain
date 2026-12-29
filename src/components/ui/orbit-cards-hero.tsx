@@ -443,9 +443,9 @@ export function OrbitHero({
           </div>
         </div>
 
-        <div className="mt-12 text-center space-y-4">
+        <div className="mt-10 sm:mt-12 text-center space-y-4">
           <h1
-            className="text-[46px] leading-[0.94] tracking-[-0.04em] text-[#121212]"
+            className="text-[40px] sm:text-[46px] leading-[0.94] tracking-[-0.04em] text-[#121212]"
             style={{ fontFamily: '"Orbit Newsreader", Newsreader, serif' }}
           >
             <span className="block font-medium">{titleLine1}</span>
@@ -454,18 +454,18 @@ export function OrbitHero({
           <p className="text-sm leading-relaxed text-[#787773] max-w-sm mx-auto">
             {subtitle.replace(/\n/g, " ")}
           </p>
-          <div className="pt-2 flex items-center justify-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={primaryCtaHref}
               onClick={(e) => handleAnchor(e, primaryCtaHref)}
-              className="px-5 py-3 rounded-full bg-[#141414] text-white text-sm font-medium shadow-md"
+              className="px-5 py-2.5 sm:py-3 rounded-full bg-[#141414] text-white text-sm font-medium shadow-md"
             >
               {primaryCta} →
             </Link>
             <Link
               href="#contact"
               onClick={(e) => handleAnchor(e, "#contact")}
-              className="px-5 py-3 rounded-full bg-white text-[#141414] border border-[#e4e2dc] text-sm font-medium"
+              className="px-5 py-2.5 sm:py-3 rounded-full bg-white text-[#141414] border border-[#e4e2dc] text-sm font-medium"
             >
               Contact
             </Link>

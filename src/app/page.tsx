@@ -6,7 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OrbitHero } from "@/components/ui/orbit-cards-hero";
 import LogoCloudMarquee from "@/components/ui/logo-cloud-marquee";
 import ParticlePortraitScroll from "@/components/ParticlePortraitScroll";
-import AboutDigitalTwin from "@/components/AboutDigitalTwin";
 import SectionHeader from "@/components/SectionHeader";
 import DepthExperience from "@/components/DepthExperience";
 import ProjectsShowcase from "@/components/ProjectsShowcase";
@@ -124,18 +123,15 @@ export default function Home() {
         />
       </div>
 
-      {/* --- SECTION 2: SCROLL-DRIVEN PARALLAX PARTICLE PORTRAIT --- */}
-      <ParticlePortraitScroll />
-
-      {/* --- SECTION 3: ABOUT / IMMERSIVE 3D DIGITAL TWIN --- */}
-      <AboutDigitalTwin profile={profile} />
+      {/* --- SECTION 2: SCROLL-DRIVEN PARALLAX PARTICLE PORTRAIT & BIOGRAPHY --- */}
+      <ParticlePortraitScroll profile={profile} />
 
       {/* --- SECTION 4: EXPERIENCE (Depth Flight 3D Scroll) --- */}
       <section
         id="experience"
-        className="w-full border-t border-[#e8e6e0] relative z-10 scroll-mt-0 bg-transparent pt-16 md:pt-20"
+        className="w-full border-t border-[#e8e6e0] relative z-10 scroll-mt-0 bg-transparent pt-14 md:pt-20"
       >
-        <div className="max-w-[1272px] mx-auto px-6 md:px-14 pb-8">
+        <div className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 pb-4 md:pb-8">
           <SectionHeader
             badge="02 / Career & Leadership"
             title={
@@ -170,11 +166,11 @@ export default function Home() {
       <section
         id="resume"
         ref={resumeRef}
-        className="w-full py-16 md:py-20 px-6 md:px-14 border-t border-[#e8e6e0] relative z-10 scroll-mt-20 bg-transparent"
+        className="w-full py-14 md:py-20 px-5 sm:px-6 md:px-14 border-t border-[#e8e6e0] relative z-10 scroll-mt-20 bg-transparent"
       >
         <div className="max-w-[1272px] mx-auto">
           <SectionHeader
-            className="mb-12"
+            className="mb-8 md:mb-12"
             badge="05 / Official Document"
             title={
               <h2 className="text-4xl sm:text-5xl md:text-[54px] font-display font-medium leading-[1.02] tracking-[-0.035em] text-[#121212]">
@@ -192,14 +188,14 @@ export default function Home() {
       <section
         id="contact"
         ref={contactRef}
-        className="w-full py-16 md:py-20 px-6 md:px-14 border-t border-[#e8e6e0] relative z-10 scroll-mt-20 bg-transparent"
+        className="w-full py-14 md:py-20 px-5 sm:px-6 md:px-14 border-t border-[#e8e6e0] relative z-10 scroll-mt-20 bg-transparent"
       >
         <div className="max-w-[1272px] mx-auto">
-          <div className="max-w-3xl mb-14">
+          <div className="max-w-3xl mb-10 md:mb-14">
             <SectionHeader
               badge="06 / Communications"
               title={
-                <h2 className="text-5xl sm:text-6xl md:text-[68px] font-display font-medium leading-[0.96] tracking-[-0.04em] text-[#121212]">
+                <h2 className="text-[38px] sm:text-6xl md:text-[68px] font-display font-medium leading-[0.96] tracking-[-0.04em] text-[#121212]">
                   Let&apos;s build something{" "}
                   <span className="italic font-normal block sm:inline">
                     useful together.

@@ -276,7 +276,7 @@ export default function CardsRotateSlider({
       style={{ overflowX: "clip", backgroundColor }}
     >
       <div
-        className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-20 pb-5 md:pt-[84px] md:pb-6"
+        className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pt-[76px] pb-4 sm:pt-20 sm:pb-5 md:pt-[84px] md:pb-6"
         style={{ perspective: reducedMotion ? REDUCED_PERSPECTIVE : `${perspective}px` }}
       >
         {/* Ambient 3D concentric orbital rings & receding dot grid */}
@@ -284,7 +284,7 @@ export default function CardsRotateSlider({
 
         {/* Optional pinned section header */}
         {header && (
-          <div className="relative z-20 w-full max-w-[1272px] mx-auto px-6 md:px-14 shrink-0">
+          <div className="relative z-20 w-full max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 shrink-0">
             {header}
           </div>
         )}
@@ -293,7 +293,7 @@ export default function CardsRotateSlider({
         <div className="relative flex flex-1 min-h-0 items-center w-full overflow-visible">
           <div
             ref={trackRef}
-            className={`flex h-full items-center will-change-transform gap-8 md:gap-12 ${trackPaddingClassName}`}
+            className={`flex h-full items-center will-change-transform gap-6 sm:gap-8 md:gap-12 ${trackPaddingClassName}`}
             style={{ transformStyle: "preserve-3d" }}
           >
             {items
@@ -348,8 +348,8 @@ export default function CardsRotateSlider({
 
         {/* Hairline scroll-progress indicator */}
         {showFooter && (
-          <div className="relative z-20 w-full max-w-[1272px] mx-auto px-6 md:px-14 shrink-0 flex items-center gap-4">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[#787773] font-medium whitespace-nowrap">
+          <div className="relative z-20 w-full max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 shrink-0 flex items-center gap-3 sm:gap-4">
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#787773] font-medium whitespace-nowrap">
               {footerLabel}
             </span>
             <div className="relative h-[1px] flex-1 bg-[#d9d6cf]">

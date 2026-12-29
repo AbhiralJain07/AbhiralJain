@@ -44,12 +44,12 @@ export default function TechStackResumePage() {
 
   return (
     <main className="min-h-screen bg-transparent text-[#121212] pt-32 md:pt-40 pb-24">
-      <section ref={headerRef} className="max-w-[1272px] mx-auto px-6 md:px-14 mb-16">
+      <section ref={headerRef} className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 mb-12 sm:mb-16">
         <SectionHeader
           className="page-header-anim"
           badge="02 / Capabilities & Credentials"
           title={
-            <h1 className="text-5xl sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
+            <h1 className="text-[40px] sm:text-6xl md:text-[76px] font-display font-medium leading-[0.94] tracking-[-0.045em] text-[#121212]">
               Tech stack &amp;{" "}
               <span className="italic font-normal block">official resume.</span>
             </h1>
@@ -82,7 +82,7 @@ export default function TechStackResumePage() {
       <section
         id="resume-section"
         ref={resumeRef}
-        className="max-w-[1272px] mx-auto px-6 md:px-14 py-20 border-t border-[#e8e6e0]"
+        className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 py-14 sm:py-20 border-t border-[#e8e6e0]"
       >
         <SectionHeader
           className="mb-12"
@@ -98,7 +98,7 @@ export default function TechStackResumePage() {
         <ResumeCard />
       </section>
 
-      <section className="max-w-[1272px] mx-auto px-6 md:px-14 pt-12 border-t border-[#e8e6e0] flex flex-col sm:flex-row items-center justify-between gap-6">
+      <section className="max-w-[1272px] mx-auto px-5 sm:px-6 md:px-14 pt-12 border-t border-[#e8e6e0] flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1 text-center sm:text-left">
           <div className="text-2xl font-display font-medium text-[#121212]">
             Ready to discuss a project or role?

@@ -129,7 +129,7 @@ function GlassStatCard({
             }
           : undefined
       }
-      className="relative h-full p-3.5 sm:p-4 rounded-2xl will-change-transform"
+      className="relative h-full p-3 sm:p-4 rounded-2xl will-change-transform"
     >
       {/* Clipped glass layer & soft pointer-following light sweep (separate from preserve-3d so backdrop-filter & overflow-hidden do not flatten translateZ) */}
       <div
@@ -167,12 +167,12 @@ function GlassStatCard({
           </div>
         )}
         <div
-          className="text-xl sm:text-2xl font-display font-medium tracking-[-0.03em] text-[#121212] will-change-transform"
+          className="text-lg sm:text-2xl font-display font-medium tracking-[-0.03em] text-[#121212] will-change-transform"
           style={interactive ? { transform: "translateZ(14px)" } : undefined}
         >
           {item.value}
         </div>
-        <div className="text-[11px] text-[#787773] leading-snug mt-0.5">
+        <div className="text-[10.5px] sm:text-[11px] text-[#787773] leading-snug mt-0.5">
           {item.label}
         </div>
       </div>
