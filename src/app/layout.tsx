@@ -44,8 +44,11 @@ export const metadata: Metadata = {
     images: [SITE_CONFIG.portrait.full],
   },
   icons: {
-    icon: "/logo-dark.png",
-    apple: "/logo-dark.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/icon.png",
   },
 };
 
